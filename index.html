@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>健涛豪车精修中心 · 抢修粤JTK306</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background, #090d16);
+      color: var(--foreground, #f8fafc);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 448px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topbar {
+      background: var(--card, #111827);
+      border: 1px solid var(--border, rgba(251, 191, 36, 0.25));
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-txt { min-width: 0; }
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground, #94a3b8);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    button {
+      touch-action: manipulation;
+      background: var(--content, #1e293b);
+      color: var(--foreground, #f8fafc);
+      border: 1px solid var(--border, #334155);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    button:active { transform: scale(0.94); }
+    #btn-pick-song {
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde047;
+    }
+    .hidden { display: none !important; }
+    .stage-card {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border, rgba(251, 191, 36, 0.28));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      background: var(--card, #0f172a);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 420 / 470;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .hud-top {
+      pointer-events: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge-step {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge-hint {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .dlg-toast {
+      pointer-events: none;
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .dlg-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .dlg-avatar svg { width: 36px; height: 36px; display: block; }
+    .dlg-body { min-width: 0; flex: 1; }
+    .dlg-head { display: flex; align-items: center; gap: 6px; }
+    .dlg-name { font-size: 12px; font-weight: 700; color: #fcd34d; }
+    .dlg-tag {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    .dlg-text {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #f1f5f9;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span style="font-size:16px">👑</span>
+        <div class="brand-txt">
+          <h1 class="brand-title">健涛豪车精修中心 · 3D</h1>
+          <p class="brand-sub">北约停车场 → 抢修 粤JTK306</p>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="btn-pick-song" title="导入本地《用背脊唱情歌》原曲">🎵 选原曲</button>
+        <input id="song-file" type="file" accept="audio/*" class="hidden" />
+        <audio id="real-bgm" loop playsinline></audio>
+        <button id="btn-cam" title="复位3D镜头">🎥</button>
+        <button id="btn-sound" title="音效开关">🔊</button>
+        <button id="btn-reset" title="重新开始">🔄</button>
+      </div>
+    </header>
+
+    <section class="stage-card">
+      <canvas id="stage3d"></canvas>
+
+      <div id="hud-pill" class="hud-top">
+        <span id="step-badge" class="badge-step">步骤 1/10 · 🅿️ 北约停车场点车打火</span>
+        <span class="badge-hint">空处拖转视角</span>
+      </div>
+
+      <div class="dlg-toast">
+        <div id="dlg-avatar" class="dlg-avatar">🚗</div>
+        <div class="dlg-body">
+          <div class="dlg-head">
+            <span id="dlg-name" class="dlg-name">粤JTK306 车主</span>
+            <span id="dlg-tag" class="dlg-tag">🅿️ 北约停车场</span>
+          </div>
+          <p id="dlg-text" class="dlg-text">“在北约停车场准备开车回家，直接点 粤JTK306 拧钥匙打火试试！”</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ===================== AUDIO & HAPTICS =====================
+    let audioCtx = null;
+    let soundOn = true;
+
+    function buzz(ms = 16) {
+      if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+    }
+
+    function getAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    }
+
+    const sfx = {
+      failCrank() {
+        [0, 0.13, 0.26, 0.39].forEach(d => tone(145, 0.07, 'sawtooth', 0.07, d));
+        tone(88, 0.28, 'triangle', 0.06, 0.5);
+      },
+      ring() {
+        tone(440, 0.3, 'sine', 0.08, 0);
+        tone(440, 0.3, 'sine', 0.08, 0.45);
+      },
+      answer() {
+        tone(740, 0.07, 'triangle', 0.08, 0);
+        tone(980, 0.12, 'triangle', 0.08, 0.07);
+      },
+      hood() {
+        tone(220, 0.12, 'triangle', 0.08, 0);
+        tone(310, 0.14, 'sine', 0.07, 0.06);
+      },
+      wrench() {
+        tone(680, 0.06, 'triangle', 0.09, 0);
+        tone(920, 0.08, 'triangle', 0.08, 0.05);
+      },
+      pop() {
+        tone(440, 0.08, 'sine', 0.09, 0);
+        tone(760, 0.12, 'sine', 0.09, 0.07);
+      },
+      zap() {
+        tone(1020, 0.05, 'square', 0.06, 0);
+        tone(1420, 0.09, 'sine', 0.08, 0.05);
+      },
+      vroom(withChime = true) {
+        tone(135, 0.12, 'sawtooth', 0.07, 0);
+        tone(185, 0.14, 'sawtooth', 0.08, 0.12);
+        const ctx = getAudio();
+        if (ctx) {
+          const t = ctx.currentTime + 0.26;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(105, t);
+          osc.frequency.exponentialRampToValueAtTime(300, t + 0.24);
+          osc.frequency.exponentialRampToValueAtTime(138, t + 0.68);
+          g.gain.setValueAtTime(0.095, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.74);
+        }
+        if (withChime) {
+          [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.16, 'triangle', 0.09, 0.55 + i * 0.08));
+        }
+      }
+    };
+
+    // ===================== BGM ENGINE: Real Audio File OR Built-in Cantonese R&B Synth =====================
+    const realAudio = document.getElementById('real-bgm');
+    const songFileInput = document.getElementById('song-file');
+    const btnPickSong = document.getElementById('btn-pick-song');
+
+    const bgm = {
+      playing: false,
+      hasCustomFile: false,
+      customLabel: '用背脊唱情歌',
+      timer: null,
+      step: 0,
+      chords: [
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [164.81, 196.00, 246.94, 293.66], // Em7
+        [146.83, 174.61, 220.00, 261.63], // Dm7
+        [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+      ],
+      melody: [
+        523.25, 0, 587.33, 659.25, 587.33, 0, 523.25, 440.00,
+        493.88, 0, 523.25, 587.33, 523.25, 0, 440.00, 392.00,
+        440.00, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25,
+        493.88, 523.25, 440.00, 0, 392.00, 0, 0, 0
+      ],
+      playNote(freq, dur, type, vol) {
+        const ctx = getAudio();
+        if (!ctx || !soundOn || !freq) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.035);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+      tick() {
+        if (!this.playing || this.hasCustomFile) return;
+        if (soundOn) {
+          const idx = this.step % 32;
+          if (idx % 8 === 0) {
+            const chord = this.chords[(idx / 8) % 4];
+            chord.forEach((f, i) => this.playNote(f, 2.5, 'sine', i === 0 ? 0.075 : 0.055));
+            this.playNote(chord[0] * 0.5, 0.5, 'triangle', 0.095);
+          }
+          if (idx % 8 === 4) {
+            this.playNote(185, 0.1, 'triangle', 0.055);
+          }
+          const m = this.melody[idx];
+          if (m > 0) this.playNote(m, 0.62, 'triangle', 0.088);
+        }
+        this.step += 1;
+      },
+      start() {
+        this.playing = true;
+        if (this.hasCustomFile) {
+          realAudio.muted = !soundOn;
+          realAudio.play().catch(() => {});
+          return;
+        }
+        if (this.timer) return;
+        this.step = 0;
+        this.tick();
+        this.timer = setInterval(() => this.tick(), 385);
+      },
+      stop() {
+        this.playing = false;
+        realAudio.pause();
+        realAudio.currentTime = 0;
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      },
+      syncMute() {
+        realAudio.muted = !soundOn;
+        if (this.hasCustomFile && this.playing && soundOn) {
+          realAudio.play().catch(() => {});
+        }
+      },
+      loadFile(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        realAudio.src = url;
+        realAudio.volume = 0.85;
+        realAudio.muted = !soundOn;
+        this.hasCustomFile = true;
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        this.playing = true;
+        realAudio.play().catch(() => {});
+        btnPickSong.textContent = '🎵 原曲已载入';
+      }
+    };
+
+    btnPickSong.addEventListener('click', () => songFileInput.click());
+    songFileInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) bgm.loadFile(f);
+    });
+
+    // ===================== LUXURY 3D ENGINE =====================
+    const W = 420;
+    const H = 470;
+    const FOV = 490;
+    const canvas = document.getElementById('stage3d');
+    const ctx = canvas.getContext('2d');
+
+    let isLight = false;
+    function syncTheme() {
+      isLight = document.documentElement.classList.contains('light');
+    }
+    syncTheme();
+    window.addEventListener('themechange', syncTheme);
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Camera (spherical orbit)
+    const cam = {
+      yaw: 0.62, pitch: 0.34, dist: 12.8,
+      tx: 0.2, ty: 1.0, tz: 0,
+      goalYaw: 0.62, goalPitch: 0.34, goalDist: 12.8,
+      goalTx: 0.2, goalTy: 1.0, goalTz: 0,
+      userOverride: false
+    };
+
+    function setCam(yaw, pitch, dist, tx = 0.2, ty = 1.0, tz = 0) {
+      cam.userOverride = false;
+      cam.goalYaw = yaw; cam.goalPitch = pitch; cam.goalDist = dist;
+      cam.goalTx = tx; cam.goalTy = ty; cam.goalTz = tz;
+    }
+
+    const LIGHT_DIR = (() => {
+      const lx = 0.42, ly = 0.9, lz = 0.52;
+      const len = Math.hypot(lx, ly, lz);
+      return [lx / len, ly / len, lz / len];
+    })();
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function shade(hex, factor, spec = 0) {
+      const [r, g, b] = hexToRgb(hex);
+      const nr = Math.min(255, Math.max(0, Math.round(r * factor + spec * 255)));
+      const ng = Math.min(255, Math.max(0, Math.round(g * factor + spec * 255)));
+      const nb = Math.min(255, Math.max(0, Math.round(b * factor + spec * 255)));
+      return `rgb(${nr},${ng},${nb})`;
+    }
+
+    let camPos = [0, 0, 0], camRight = [1, 0, 0], camUp = [0, 1, 0], camFwd = [0, 0, 1];
+    function updateCameraBasis() {
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      camPos = [cam.tx + cam.dist * cp * sy, cam.ty + cam.dist * sp, cam.tz + cam.dist * cp * cy];
+      const fx = cam.tx - camPos[0], fy = cam.ty - camPos[1], fz = cam.tz - camPos[2];
+      const fl = Math.hypot(fx, fy, fz) || 1;
+      camFwd = [fx / fl, fy / fl, fz / fl];
+      const rx = -camFwd[2], rz = camFwd[0];
+      const rl = Math.hypot(rx, rz) || 1;
+      camRight = [rx / rl, 0, rz / rl];
+      camUp = [
+        camRight[1] * camFwd[2] - camRight[2] * camFwd[1],
+        camRight[2] * camFwd[0] - camRight[0] * camFwd[2],
+        camRight[0] * camFwd[1] - camRight[1] * camFwd[0]
+      ];
+    }
+
+    function project(p) {
+      const dx = p[0] - camPos[0], dy = p[1] - camPos[1], dz = p[2] - camPos[2];
+      const z = dx * camFwd[0] + dy * camFwd[1] + dz * camFwd[2];
+      if (z < 0.25) return null;
+      const x = dx * camRight[0] + dy * camRight[1] + dz * camRight[2];
+      const y = dx * camUp[0] + dy * camUp[1] + dz * camUp[2];
+      const s = FOV / z;
+      return [W / 2 + x * s, H / 2 - y * s - 12, z];
+    }
+
+    const drawList = [];
+    function pushQuad(v0, v1, v2, v3, color, opts = {}) {
+      const { unlit = false, alpha = 1, stroke = null, bias = 0, doubleSided = false, label = null, labelColor = '#fff', metallic = false, glow = null, sheen = false } = opts;
+      const ax = v1[0] - v0[0], ay = v1[1] - v0[1], az = v1[2] - v0[2];
+      const bx = v2[0] - v0[0], by = v2[1] - v0[1], bz = v2[2] - v0[2];
+      let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+
+      const cx = (v0[0] + v2[0]) * 0.5 - camPos[0];
+      const cy = (v0[1] + v2[1]) * 0.5 - camPos[1];
+      const cz = (v0[2] + v2[2]) * 0.5 - camPos[2];
+      if (!doubleSided && nx * cx + ny * cy + nz * cz >= 0) return;
+
+      const p0 = project(v0), p1 = project(v1), p2 = project(v2), p3 = project(v3);
+      if (!p0 || !p1 || !p2 || !p3) return;
+
+      const avgZ = (p0[2] + p1[2] + p2[2] + p3[2]) * 0.25 + bias;
+      let fill = color;
+      let fill2 = null;
+      if (!unlit && color.startsWith('#')) {
+        const diff = Math.max(0, nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] + nz * LIGHT_DIR[2]);
+        let spec = 0;
+        if (metallic) {
+          const cl = Math.hypot(cx, cy, cz) || 1;
+          const vx = -cx / cl, vy = -cy / cl, vz = -cz / cl;
+          const hx = LIGHT_DIR[0] + vx, hy = LIGHT_DIR[1] + vy, hz = LIGHT_DIR[2] + vz;
+          const hl = Math.hypot(hx, hy, hz) || 1;
+          const ndh = Math.max(0, (nx * hx + ny * hy + nz * hz) / hl);
+          spec = Math.pow(ndh, 12) * 0.48;
+        }
+        const baseF = 0.5 + diff * 0.58;
+        fill = shade(color, baseF, spec);
+        if (metallic || sheen) {
+          fill2 = shade(color, Math.max(0.32, baseF - 0.16), spec * 0.2);
+        }
+      }
+      drawList.push({ type: 'quad', pts: [p0, p1, p2, p3], z: avgZ, fill, fill2, alpha, stroke, label, labelColor, glow });
+    }
+
+    function rotPt(p, rx, ry, rz) {
+      let [x, y, z] = p;
+      if (rx) { const c = Math.cos(rx), s = Math.sin(rx); [y, z] = [y * c - z * s, y * s + z * c]; }
+      if (rz) { const c = Math.cos(rz), s = Math.sin(rz); [x, y] = [x * c - y * s, x * s + y * c]; }
+      if (ry) { const c = Math.cos(ry), s = Math.sin(ry); [x, z] = [x * c + z * s, -x * s + z * c]; }
+      return [x, y, z];
+    }
+
+    function addBox(cx, cy, cz, sx, sy, sz, color, opts = {}) {
+      const { rx = 0, ry = 0, rz = 0, unlit = false, alpha = 1, bias = 0, metallic = false, stroke = null, glow = null, sheen = false } = opts;
+      const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+      const raw = [
+        [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+        [-hx, -hy,  hz], [hx, -hy,  hz], [hx, hy,  hz], [-hx, hy,  hz]
+      ];
+      const v = raw.map(p => {
+        const r = rotPt(p, rx, ry, rz);
+        return [r[0] + cx, r[1] + cy, r[2] + cz];
+      });
+      const faces = [[4,5,6,7],[1,0,3,2],[5,1,2,6],[0,4,7,3],[7,6,2,3],[0,1,5,4]];
+      const fOpts = { unlit, alpha, bias, metallic, stroke: stroke || (metallic ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.14)'), glow, sheen };
+      for (const [a, b, c, d] of faces) pushQuad(v[a], v[b], v[c], v[d], color, fOpts);
+    }
+
+    function pushTag(x, y, z, text, bg, fg = '#ffffff', bias = -0.5) {
+      const p = project([x, y, z]);
+      if (!p) return;
+      drawList.push({ type: 'tag', x: p[0], y: p[1], z: p[2] + bias, text, bg, fg });
+    }
+
+    function pushDot(x, y, z, r, color, alpha, glow = false) {
+      const p = project([x, y, z]);
+      if (!p) return;
+      const sr = Math.max(1.5, (r * FOV) / p[2]);
+      drawList.push({ type: 'dot', x: p[0], y: p[1], z: p[2] - 0.1, r: sr, color, alpha, glow });
+    }
+
+    // ===================== GAME STATE =====================
+    const elStepBadge = document.getElementById('step-badge');
+    const dlgAvatar = document.getElementById('dlg-avatar');
+    const dlgName = document.getElementById('dlg-name');
+    const dlgTag = document.getElementById('dlg-tag');
+    const dlgText = document.getElementById('dlg-text');
+
+    // 10-Step Authentic Direct-Touch Phases:
+    // 'drive_in' -> 'tap_crank' -> 'call_prompt' -> 'calling' -> 'guocai_talk'
+    // -> 'open_hood' -> 'miao_test_volt' -> 'miao_disconnect' -> 'miao_unscrew'
+    // -> 'drag_out_dead' -> 'miao_clean' -> 'drag_in_new' -> 'bao_bolt_new'
+    // -> 'wire_poles' -> 'bao_retest' -> 'close_hood' -> 'tap_start' -> 'victory'
+    const sim = {
+      t: 0,
+      scene: 'parking', // 'parking' -> 'shop'
+      sceneFade: 0,
+      phase: 'tap_crank',
+      carX: 0,
+      carShake: 0,
+      hoodAngle: 0,
+      hoodTarget: 0,
+      lightsOn: false,
+      lightFlicker: 0,
+      batteryState: 'dead', // 'dead' | 'none' | 'new'
+      deadBatLift: 0,
+      newBatPos: { x: 2.35, y: 1.25, z: 0.9 },
+      oldNegOff: false,
+      oldPosOff: false,
+      unscrewTaps: 0,
+      cleanProgress: 0,     // 0..100 scrubbing corrosion
+      newBoltTaps: 0,       // 0..2 tightening new battery clamp bolts
+      posWired: false,
+      negWired: false,
+      voltReading: null,    // null | '6.8V' | '12.8V'
+      boss: { x: 3.7, z: -2.2, tx: 3.7, tz: -2.2, cheer: false },
+      miao: { x: -3.5, z: -2.3, tx: -3.5, tz: -2.3, wrenchAnim: 0, carrying: null },
+      bao:  { x: 3.1, z: 2.1, tx: 3.1, tz: 2.1, wrenchAnim: 0, carrying: null },
+      guocaiPop: 0,
+      particles: [],
+      confetti: [],
+      dust: Array.from({ length: 18 }, () => ({
+        x: (Math.random() - 0.5) * 10,
+        y: 0.6 + Math.random() * 4.5,
+        z: (Math.random() - 0.5) * 8,
+        s: 0.2 + Math.random() * 0.4
+      }))
+    };
+
+    // Interactive hotspots updated every frame in screen coordinates (W x H)
+    const hotspots = {};
+
+    const PORTRAITS = {
+      tao: `<svg viewBox="0 0 40 40" class="w-9 h-9 rounded-full">
+        <rect width="40" height="40" fill="#1e293b"/>
+        <path d="M6 40 Q20 28 34 40 Z" fill="#0f172a"/>
+        <polygon points="17,31 23,31 20,40" fill="#f8fafc"/>
+        <polygon points="19,32 21,32 20,39" fill="#fbbf24"/>
+        <circle cx="20" cy="19" r="9.5" fill="#fed7aa"/>
+        <path d="M10 17 Q12 7 22 8 Q31 9 30 18 Q26 12 18 13 Q13 13 10 17 Z" fill="#0f172a"/>
+        <path d="M14 10 Q20 6 28 11" stroke="#475569" stroke-width="1.2" fill="none"/>
+        <rect x="14.5" y="17.5" width="3.5" height="1.5" rx="0.7" fill="#0f172a"/>
+        <rect x="22" y="17.5" width="3.5" height="1.5" rx="0.7" fill="#0f172a"/>
+        <path d="M17 23.5 Q20 25.5 23.5 23" stroke="#9a3412" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <text x="5" y="11" font-size="7" fill="#fde047">✦</text>
+        <text x="31" y="13" font-size="6" fill="#fde047">✦</text>
+      </svg>`,
+      miao: `<svg viewBox="0 0 40 40" class="w-9 h-9 rounded-full">
+        <rect width="40" height="40" fill="#1e3a8a"/>
+        <path d="M8 18 Q8 6 20 6 Q32 6 32 18 L34 39 L6 39 Z" fill="#1c1917"/>
+        <path d="M11 40 Q20 31 29 40 Z" fill="#0284c7"/>
+        <circle cx="20" cy="19" r="8.8" fill="#ffe4cc"/>
+        <path d="M11 16 Q15 10 20 12 Q25 10 29 16 Q25 13 20 14 Q15 13 11 16 Z" fill="#1c1917"/>
+        <circle cx="16.2" cy="19.5" r="3.1" fill="rgba(255,255,255,0.22)" stroke="#fbbf24" stroke-width="1.1"/>
+        <circle cx="23.8" cy="19.5" r="3.1" fill="rgba(255,255,255,0.22)" stroke="#fbbf24" stroke-width="1.1"/>
+        <line x1="19.3" y1="19.5" x2="20.7" y2="19.5" stroke="#fbbf24" stroke-width="1"/>
+        <circle cx="16.2" cy="19.5" r="1.1" fill="#0f172a"/>
+        <circle cx="23.8" cy="19.5" r="1.1" fill="#0f172a"/>
+        <circle cx="13.5" cy="22" r="1.3" fill="#fda4af" opacity="0.7"/>
+        <circle cx="26.5" cy="22" r="1.3" fill="#fda4af" opacity="0.7"/>
+        <path d="M18 24 Q20 25.5 22 24" stroke="#be123c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      bao: `<svg viewBox="0 0 40 40" class="w-9 h-9 rounded-full">
+        <rect width="40" height="40" fill="#7c2d12"/>
+        <path d="M8 40 Q20 30 32 40 Z" fill="#ea580c"/>
+        <circle cx="20" cy="20" r="9" fill="#fed7aa"/>
+        <path d="M10 17 L9 10 L14 13 L15 6 L19 11 L22 5 L25 11 L29 7 L29 13 L32 11 L30 18 Q20 13 10 17 Z" fill="#090d16"/>
+        <rect x="12.5" y="17.2" width="6.5" height="5" rx="1.2" fill="rgba(255,255,255,0.2)" stroke="#090d16" stroke-width="1.9"/>
+        <rect x="21" y="17.2" width="6.5" height="5" rx="1.2" fill="rgba(255,255,255,0.2)" stroke="#090d16" stroke-width="1.9"/>
+        <line x1="19" y1="19.5" x2="21" y2="19.5" stroke="#090d16" stroke-width="1.9"/>
+        <circle cx="15.8" cy="19.8" r="1.1" fill="#0f172a"/>
+        <circle cx="24.2" cy="19.8" r="1.1" fill="#0f172a"/>
+        <path d="M17.5 25 Q20 27 22.5 25" stroke="#9a3412" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    function setDlg(avatar, name, tag, text, badge) {
+      if (PORTRAITS[avatar]) {
+        dlgAvatar.innerHTML = PORTRAITS[avatar];
+      } else {
+        dlgAvatar.textContent = avatar;
+      }
+      dlgName.textContent = name;
+      dlgTag.textContent = tag;
+      dlgText.textContent = text;
+      if (badge) elStepBadge.textContent = badge;
+    }
+
+    function applyPhaseCam() {
+      if (['drive_in', 'tap_crank', 'call_prompt'].includes(sim.phase)) {
+        setCam(0.32, 0.27, 14.2, 1.4, 1.35, -0.3);
+      } else if (['calling', 'guocai_talk'].includes(sim.phase)) {
+        setCam(0.28, 0.25, 13.4, 1.2, 1.35, -0.2);
+      } else if ([
+        'open_hood', 'miao_test_volt', 'miao_disconnect', 'miao_unscrew',
+        'drag_out_dead', 'miao_clean', 'drag_in_new', 'bao_bolt_new',
+        'wire_poles', 'bao_retest', 'close_hood'
+      ].includes(sim.phase)) {
+        setCam(0.68, 0.54, 8.2, 1.65, 1.15, 0.12);
+      } else if (sim.phase === 'tap_start') {
+        setCam(0.36, 0.28, 13.0, 1.1, 1.25, -0.2);
+      } else if (sim.phase === 'victory') {
+        setCam(0.34, 0.30, 14.2, 1.2, 1.3, -0.2);
+      }
+    }
+
+    function spawnSparks(x, y, z, color = '#fbbf24', count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.6 + Math.random() * 2.8;
+        sim.particles.push({
+          x, y, z,
+          vx: Math.cos(a) * spd, vy: 1.8 + Math.random() * 2.6, vz: Math.sin(a) * spd,
+          life: 0.45 + Math.random() * 0.3, maxLife: 0.75, color, r: 0.11, kind: 'spark'
+        });
+      }
+    }
+
+    function spawnSmoke(x, y, z, count = 5, color = '#94a3b8') {
+      for (let i = 0; i < count; i++) {
+        sim.particles.push({
+          x: x + (Math.random() - 0.5) * 0.55, y, z: z + (Math.random() - 0.5) * 0.55,
+          vx: (Math.random() - 0.5) * 0.45, vy: 1.0 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.45,
+          life: 0.8 + Math.random() * 0.4, maxLife: 1.2, color, r: 0.22, kind: 'smoke'
+        });
+      }
+    }
+
+    function spawnConfetti() {
+      const cols = ['#fbbf24', '#38bdf8', '#f43f5e', '#10b981', '#a855f7', '#ffffff'];
+      for (let i = 0; i < 48; i++) {
+        sim.confetti.push({
+          x: (Math.random() - 0.5) * 8.5, y: 4.8 + Math.random() * 3.5, z: (Math.random() - 0.5) * 6.5,
+          vy: -1.3 - Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.7, color: cols[i % cols.length]
+        });
+      }
+    }
+
+    // ===================== DIRECT HANDS-ON POINTER INTERACTION =====================
+    const drag = {
+      mode: null, // 'orbit' | 'open_hood' | 'drag_dead' | 'drag_new' | 'close_hood'
+      startX: 0, startY: 0,
+      curX: 0, curY: 0,
+      moved: false
+    };
+
+    function getCanvasXY(e) {
+      const rect = canvas.getBoundingClientRect();
+      return [
+        ((e.clientX - rect.left) / rect.width) * W,
+        ((e.clientY - rect.top) / rect.height) * H
+      ];
+    }
+
+    function hitCircle(x, y, hs, pad = 0) {
+      if (!hs) return false;
+      return Math.hypot(x - hs.x, y - hs.y) <= hs.r + pad;
+    }
+
+    function hitRect(x, y, hs) {
+      if (!hs) return false;
+      return x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const [x, y] = getCanvasXY(e);
+      drag.startX = drag.curX = x;
+      drag.startY = drag.curY = y;
+      drag.moved = false;
+      drag.mode = 'orbit';
+      canvas.setPointerCapture(e.pointerId);
+
+      // In First-Person POV repair mode, route directly to physical hands-on gestures!
+      if (isPovPhase()) {
+        drag.mode = 'pov';
+        handlePovDown(x, y);
+        return;
+      }
+
+      // Direct hit checks by phase (3rd-person 3D city street)!
+      if (sim.phase === 'tap_crank' && hitCircle(x, y, hotspots.car, 24)) {
+        drag.mode = 'action_tap';
+        triggerCrankFail();
+        return;
+      }
+      if (sim.phase === 'call_prompt') {
+        if (hitRect(x, y, hotspots.phoneBtn)) {
+          drag.mode = 'action_tap';
+          triggerCallGuocai();
+          return;
+        }
+        if (hitCircle(x, y, hotspots.car, 10)) {
+          drag.mode = 'action_tap';
+          triggerCrankFail();
+          return;
+        }
+      }
+      if (sim.phase === 'guocai_talk' && hitRect(x, y, hotspots.guocaiCard)) {
+        drag.mode = 'action_tap';
+        triggerFinishCall();
+        return;
+      }
+      if (sim.phase === 'open_hood' && hitCircle(x, y, hotspots.hood, 26)) {
+        drag.mode = 'open_hood';
+        return;
+      }
+      if (sim.phase === 'close_hood' && hitCircle(x, y, hotspots.hood, 30)) {
+        drag.mode = 'close_hood';
+        return;
+      }
+      if (sim.phase === 'tap_start' && hitCircle(x, y, hotspots.car, 28)) {
+        drag.mode = 'action_tap';
+        triggerVictoryStart();
+        return;
+      }
+      if (sim.phase === 'victory' && hitCircle(x, y, hotspots.car, 20)) {
+        drag.mode = 'action_tap';
+        sfx.vroom(false);
+        buzz(25);
+        sim.carShake = 0.25;
+        spawnSparks(sim.carX + 1.5, 1.3, 0, '#fbbf24', 10);
+        return;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag.mode || drag.mode === 'action_tap') return;
+      const [x, y] = getCanvasXY(e);
+      const dx = x - drag.curX;
+      const dy = y - drag.curY;
+      drag.curX = x;
+      drag.curY = y;
+      if (Math.hypot(x - drag.startX, y - drag.startY) > 6) drag.moved = true;
+
+      if (drag.mode === 'pov') {
+        handlePovMove(x, y, dx, dy);
+        return;
+      }
+      if (drag.mode === 'orbit') {
+        cam.userOverride = true;
+        cam.yaw -= dx * 0.011;
+        cam.pitch = Math.max(0.1, Math.min(1.12, cam.pitch + dy * 0.009));
+        cam.goalYaw = cam.yaw;
+        cam.goalPitch = cam.pitch;
+      } else if (drag.mode === 'open_hood') {
+        const lift = Math.max(0, Math.min(1, (drag.startY - y) / 65));
+        sim.hoodTarget = lift;
+        sim.hoodAngle = lift;
+        if (lift >= 0.85) { drag.mode = null; completeOpenHood(); }
+      } else if (drag.mode === 'close_hood') {
+        const closeP = Math.max(0, Math.min(1, (y - drag.startY) / 65));
+        sim.hoodTarget = 1 - closeP;
+        sim.hoodAngle = 1 - closeP;
+        if (closeP >= 0.82) { drag.mode = null; completeCloseHood(); }
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (drag.mode === 'pov') {
+        handlePovUp();
+        drag.mode = null;
+        return;
+      }
+      if (drag.mode === 'open_hood' && sim.hoodAngle < 0.85) sim.hoodTarget = 0;
+      if (drag.mode === 'close_hood' && sim.hoodAngle > 0.18) sim.hoodTarget = 1;
+      drag.mode = null;
+    });
+    canvas.addEventListener('pointercancel', () => {
+      if (drag.mode === 'pov') handlePovUp();
+      drag.mode = null;
+    });
+
+    // ===================== 10-STEP PHASE TRANSITIONS =====================
+    function triggerCrankFail() {
+      sfx.failCrank();
+      buzz(40);
+      sim.carShake = 0.55;
+      sim.lightFlicker = 0.45;
+      spawnSmoke(sim.carX + 1.5, 1.5, 0, 7, '#94a3b8');
+      sim.phase = 'call_prompt';
+      setDlg('😰', '粤JTK306 车主', '步骤 2/10', '“咔哒咔哒打不着火！快直接点屏幕上弹出的手机，给国财叔叔打电话！”', '步骤 2/10 · 📞 点手机找国财叔叔');
+    }
+
+    function triggerCallGuocai() {
+      sfx.ring();
+      buzz(25);
+      sim.phase = 'calling';
+      applyPhaseCam();
+      setDlg('📱', '呼叫中…', '连线国财叔叔', '“嘟——嘟—— 国财叔叔，车在北约停车场打不着火啦！”', '📞 正在拨打国财叔叔…');
+      setTimeout(() => {
+        if (sim.phase !== 'calling') return;
+        sfx.answer();
+        buzz(20);
+        sim.phase = 'guocai_talk';
+        setDlg('👴', '国财叔叔', '🎁彩蛋连线', '“车在北约停车场打不着肯定是电瓶坏了！快送去【潮发牛肉火锅】隔壁的健涛精修中心找周健涛！”', '🎁 点国财叔叔卡片前往修理厂');
+      }, 900);
+    }
+
+    function triggerFinishCall() {
+      sfx.pop();
+      buzz(20);
+      sim.sceneFade = 1.0;
+      sim.scene = 'shop';
+      sim.carX = -9.5;
+      sim.phase = 'drive_in_shop';
+      bgm.start();
+      applyPhaseCam();
+      setDlg('tao', '周健涛', '🎵 听歌中', '“♪ 正在听《用背脊唱情歌》～国财叔叔刚打过招呼啦，粤JTK306 推进来吧，健苗家宝准备！”', '🎵 抵达健涛精修中心 · 播放《用背脊唱情歌》');
+    }
+
+    function completeOpenHood() {
+      sfx.hood();
+      buzz(20);
+      sim.hoodTarget = 1;
+      resetPov();
+      sim.phase = 'miao_test_volt';
+      setDlg('miao', '周健苗', '👁️ 第一人称', '“已切入第一人称机舱！分别把万用表的【🔴红表笔】和【⚫黑表笔】拖到对应电极柱测电压！”', '👁️ 第一人称 4/10 · 拖动红黑表笔测压');
+    }
+
+    function triggerVoltTest() {
+      sfx.zap();
+      buzz(18);
+      sim.voltReading = '6.8V';
+      sim.miao.wrenchAnim = 0.35;
+      spawnSparks(sim.carX + 1.52, 1.48, 0, '#ef4444', 10);
+      sim.phase = 'miao_disconnect';
+      setDlg('miao', '周健苗', '步骤 5/10', '“实测仅 6.8V（严重亏电）！安全规范：必须【先拆黑色负极(-)】，再拆红色正极(+)！”', '步骤 5/10 · ⚫ 先拆负极 再拆正极');
+    }
+
+    function triggerDisconnect(pole) {
+      if (pole === 'pos' && !sim.oldNegOff) {
+        sfx.failCrank();
+        buzz(30);
+        setDlg('miao', '周健苗', '⚠️ 安全提醒', '“等一下！为了防止搭铁短路打火，必须【先拆黑色负极(-)】，再拆红色正极(+)哦！”', '⚠️ 先点黑色负极(-)断电！');
+        return;
+      }
+      sfx.wrench();
+      buzz(16);
+      sim.miao.wrenchAnim = 0.4;
+      if (pole === 'neg') {
+        sim.oldNegOff = true;
+        spawnSparks(sim.carX + 1.52, 1.48, 0.25, '#38bdf8', 10);
+        setDlg('miao', '周健苗', '步骤 5/10', '“很好！黑色负极(-)已安全断开，现在点【🔴 红色正极(+)】拆掉卡箍！”', '步骤 5/10 · 🔴 再拆红色正极(+)');
+      } else {
+        sim.oldPosOff = true;
+        sim.voltReading = null;
+        spawnSparks(sim.carX + 1.52, 1.48, -0.25, '#ef4444', 10);
+        sim.phase = 'miao_unscrew';
+        setDlg('miao', '周健苗', '步骤 6/10', '“断电完成！接下来连点红电瓶 3 下，拧松底座的两颗固定压板螺丝！”', '步骤 6/10 · 🔧 连点松螺丝 (0/3)');
+      }
+    }
+
+    function triggerMiaoUnscrew() {
+      sfx.wrench();
+      buzz(15);
+      sim.miao.wrenchAnim = 0.45;
+      sim.carShake = 0.18;
+      sim.unscrewTaps += 1;
+      spawnSparks(sim.carX + 1.52, 1.48, 0, '#fbbf24', 12);
+      if (sim.unscrewTaps < 3) {
+        setDlg('miao', '周健苗', '步骤 6/10', `“咔嚓！固定螺丝松了一圈，继续点红电瓶（${sim.unscrewTaps}/3）”`, `步骤 6/10 · 🔧 松螺丝 (${sim.unscrewTaps}/3)`);
+      } else {
+        sfx.pop();
+        buzz(22);
+        sim.phase = 'drag_out_dead';
+        setDlg('miao', '周健苗', '步骤 6/10', '“螺丝全卸下啦！按住鼓包的红电瓶【向上拖出】机舱！”', '步骤 6/10 · ⬆️ 向上拖出坏电瓶');
+      }
+    }
+
+    function completeRemoveDead() {
+      sfx.pop();
+      buzz(25);
+      sim.batteryState = 'none';
+      sim.deadBatLift = 0;
+      sim.cleanProgress = 0;
+      sim.phase = 'miao_clean';
+      setDlg('miao', '周健苗', '步骤 7/10', '“底座积了不少绿白色氧化锈垢！用手指在机舱槽位【来回搓擦】用铜丝刷清理干净！”', '步骤 7/10 · 🧹 搓擦清理氧化锈垢 0%');
+    }
+
+    function addCleanProgress(amount) {
+      if (sim.phase !== 'miao_clean') return;
+      sim.cleanProgress = Math.min(100, sim.cleanProgress + amount);
+      sim.miao.wrenchAnim = 0.25;
+      if (Math.random() < 0.35) {
+        sfx.wrench();
+        spawnSparks(sim.carX + 1.52, 1.15, (Math.random() - 0.5) * 0.6, '#38bdf8', 5);
+      }
+      const pct = Math.round(sim.cleanProgress);
+      elStepBadge.textContent = `步骤 7/10 · 🧹 清理锈垢 ${pct}%`;
+      if (sim.cleanProgress >= 100) {
+        drag.mode = null;
+        sfx.pop();
+        buzz(24);
+        sim.miao.carrying = 'dead';
+        sim.miao.tx = -3.5; sim.miao.tz = -2.3;
+        sim.bao.carrying = 'new';
+        sim.bao.tx = 2.55; sim.bao.tz = 0.9;
+        sim.newBatPos = { x: 2.35, y: 1.25, z: 0.9 };
+        sim.phase = 'drag_in_new';
+        setDlg('bao', '周家宝', '步骤 8/10', '“机舱亮晶晶！扶一下黑框眼镜，新电瓶搬到！把【绿色新电瓶】拖进槽里！”', '步骤 8/10 · 🔋 拖入绿色新电瓶');
+      }
+    }
+
+    function completeInstallNew() {
+      sfx.pop();
+      buzz(25);
+      sim.bao.carrying = null;
+      sim.miao.carrying = null;
+      sim.batteryState = 'new';
+      sim.newBoltTaps = 0;
+      spawnSparks(sim.carX + 1.52, 1.45, 0, '#34d399', 16);
+      sim.phase = 'bao_bolt_new';
+      setDlg('bao', '周家宝', '步骤 8/10', '“电瓶入槽！先连点新电瓶 2 下，把底座压板螺丝【拧紧锁死】防颠簸！”', '步骤 8/10 · 🔩 拧紧固定螺丝 (0/2)');
+    }
+
+    function triggerBoltNew() {
+      sfx.wrench();
+      buzz(16);
+      sim.bao.wrenchAnim = 0.42;
+      sim.newBoltTaps += 1;
+      spawnSparks(sim.carX + 1.52, 1.38, 0, '#fbbf24', 10);
+      if (sim.newBoltTaps < 2) {
+        setDlg('bao', '周家宝', '步骤 8/10', '“咔嗒！左边压板拧紧了，再点一下拧紧右边螺丝（1/2）！”', '步骤 8/10 · 🔩 拧紧固定螺丝 (1/2)');
+      } else {
+        sfx.pop();
+        buzz(22);
+        sim.phase = 'wire_poles';
+        setDlg('bao', '周家宝', '步骤 9/10', '“锁死啦！装电瓶口诀：【先接红色正极(+)】，再接黑色负极(-)！”', '步骤 9/10 · 🔴 先接正极 再接负极');
+      }
+    }
+
+    function triggerWire(pole) {
+      if (pole === 'neg' && !sim.posWired) {
+        sfx.failCrank();
+        buzz(30);
+        setDlg('bao', '周家宝', '⚠️ 接线规范', '“嘿嘿，装电瓶和拆相反哦！必须【先接红色正极(+)】，最后接黑色负极(-)！”', '⚠️ 先点红色正极(+)接线！');
+        return;
+      }
+      if (pole === 'pos') sim.posWired = true;
+      if (pole === 'neg') sim.negWired = true;
+      sfx.zap();
+      buzz(18);
+      sim.bao.wrenchAnim = 0.4;
+      spawnSparks(sim.carX + 1.52, 1.5, pole === 'pos' ? -0.26 : 0.26, pole === 'pos' ? '#ef4444' : '#38bdf8', 16);
+      if (sim.posWired && sim.negWired) {
+        sim.phase = 'bao_retest';
+        setDlg('bao', '周家宝', '步骤 9/10', '“红黑高压线全夹紧了！最后点一下绿电瓶，用万用表【复测启动电压】！”', '步骤 9/10 · 📟 点绿电瓶复测电压');
+      } else {
+        setDlg('bao', '周家宝', '步骤 9/10', '“红色正极(+)通电啦！现在点【⚫ 黑色负极(-)】完成回路！”', '步骤 9/10 · ⚫ 再接黑色负极(-)');
+      }
+    }
+
+    function triggerRetestVolt() {
+      sfx.answer();
+      buzz(24);
+      sim.voltReading = '12.8V';
+      spawnSparks(sim.carX + 1.52, 1.5, 0, '#34d399', 16);
+      sim.bao.tx = 3.1; sim.bao.tz = 2.1;
+      sim.phase = 'close_hood';
+      setDlg('bao', '周家宝', '步骤 10/10', '“实测 12.8V 满格电量！亲手把引擎盖【向下划】扣严实，交给老板试车！”', '步骤 10/10 · ⬇️ 下划盖好引擎盖');
+    }
+
+    function completeCloseHood() {
+      sfx.hood();
+      buzz(22);
+      sim.voltReading = null;
+      sim.hoodTarget = 0;
+      sim.phase = 'tap_start';
+      applyPhaseCam();
+      setDlg('tao', '周健涛', '步骤 10/10', '“十步精修全套达标！健苗和家宝太专业了。直接点 粤JTK306 一键点火！”', '步骤 10/10 · 🔑 点车一键启动！');
+    }
+
+    function triggerVictoryStart() {
+      sfx.vroom(true);
+      buzz(45);
+      sim.lightsOn = true;
+      sim.boss.cheer = true;
+      sim.phase = 'victory';
+      applyPhaseCam();
+      spawnConfetti();
+      setDlg('tao', '周健涛', '👑超级帅老板', '“轰隆隆！粤JTK306 满血复活！走，健苗、家宝，今晚老板请去隔壁潮发牛肉火锅吃鲜切吊龙！”', '👑 粤JTK306 精修圆满成功！');
+    }
+
+    function resetAll() {
+      bgm.stop();
+      sim.scene = 'parking';
+      sim.sceneFade = 0;
+      sim.phase = 'tap_crank';
+      sim.carX = 0;
+      sim.carShake = 0;
+      sim.hoodAngle = 0;
+      sim.hoodTarget = 0;
+      sim.lightsOn = false;
+      sim.lightFlicker = 0;
+      sim.batteryState = 'dead';
+      sim.deadBatLift = 0;
+      sim.oldNegOff = false;
+      sim.oldPosOff = false;
+      sim.unscrewTaps = 0;
+      sim.cleanProgress = 0;
+      sim.newBoltTaps = 0;
+      sim.posWired = false;
+      sim.negWired = false;
+      sim.voltReading = null;
+      sim.boss = { x: 3.7, z: -2.2, tx: 3.7, tz: -2.2, cheer: false };
+      sim.miao = { x: -3.5, z: -2.3, tx: -3.5, tz: -2.3, wrenchAnim: 0, carrying: null };
+      sim.bao  = { x: 3.1, z: 2.1, tx: 3.1, tz: 2.1, wrenchAnim: 0, carrying: null };
+      sim.guocaiPop = 0;
+      sim.particles = [];
+      sim.confetti = [];
+      resetPov();
+      applyPhaseCam();
+      setDlg('🚗', '粤JTK306 车主', '🅿️ 北约停车场', '“在北约停车场准备开车回家，直接点 粤JTK306 拧钥匙打火试试！”', '步骤 1/10 · 🅿️ 北约停车场点车打火');
+    }
+
+    document.getElementById('btn-cam').addEventListener('click', applyPhaseCam);
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+      bgm.syncMute();
+    });
+
+    // ===================== OPENING 3D SCENE: BEIYUE PARKING LOT =====================
+    function buildParkingLot3D() {
+      // Epoxy concrete parking lot floor
+      const fA = isLight ? '#cbd5e1' : '#1e293b';
+      const fB = isLight ? '#d8e0ea' : '#243247';
+      for (let gx = -5; gx < 6; gx++) {
+        for (let gz = -4; gz < 4; gz++) {
+          const x0 = gx * 1.5, x1 = (gx + 1) * 1.5, z0 = gz * 1.5, z1 = (gz + 1) * 1.5;
+          pushQuad([x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], (gx + gz) % 2 === 0 ? fA : fB, { unlit: true, bias: 3.2 });
+        }
+      }
+
+      // White Parking Bay Lines for P01, P02 (粤JTK306), P03
+      [-3.1, 3.1].forEach(bx => {
+        pushQuad([bx - 0.08, 0.02, 2.2], [bx + 0.08, 0.02, 2.2], [bx + 0.08, 0.02, -2.5], [bx - 0.08, 0.02, -2.5], '#f8fafc', { unlit: true, bias: 2.3 });
+      });
+      pushQuad([-6.0, 0.02, -2.42], [7.2, 0.02, -2.42], [7.2, 0.02, -2.58], [-6.0, 0.02, -2.58], '#f8fafc', { unlit: true, bias: 2.3 });
+      // Yellow rubber wheel stop behind 粤JTK306
+      addBox(-2.2, 0.12, 0, 0.35, 0.22, 1.8, '#f59e0b');
+
+      // Parking Garage Concrete Back Wall & Green Epoxy Lower Band
+      addBox(0.5, 2.5, -5.4, 15.5, 5.0, 0.45, isLight ? '#94a3b8' : '#334155');
+      addBox(0.5, 0.7, -5.16, 15.4, 1.4, 0.08, '#047857'); // Classic green parking garage wainscot!
+      addBox(0.5, 1.42, -5.15, 15.4, 0.12, 0.09, '#fbbf24'); // Yellow reflective stripe
+
+      // Concrete Structural Columns with Yellow-Black Hazard Stripes
+      [-4.8, 4.6].forEach(px => {
+        addBox(px, 2.5, -3.8, 0.95, 5.0, 0.95, isLight ? '#cbd5e1' : '#475569');
+        addBox(px, 0.75, -3.8, 0.98, 0.35, 0.98, '#fbbf24');
+        addBox(px, 1.1, -3.8, 0.98, 0.28, 0.98, '#0f172a');
+        addBox(px, 1.4, -3.8, 0.98, 0.32, 0.98, '#fbbf24');
+      });
+
+      // Overhead Parking Garage Fluorescent Light Tubes (with cool glow!)
+      addBox(-2.5, 4.75, -1.8, 3.6, 0.12, 0.24, '#e0f2fe', { unlit: true, glow: '#38bdf8' });
+      addBox(2.5, 4.75, -1.8, 3.6, 0.12, 0.24, '#e0f2fe', { unlit: true, glow: '#38bdf8' });
+
+      // Illuminated 🅿️ 北约停车场 & Green EXIT 出口 Signs
+      addBox(-0.6, 3.6, -5.0, 5.2, 0.95, 0.28, '#1d4ed8', { metallic: true });
+      pushQuad([-3.05, 3.2, -4.84], [1.85, 3.2, -4.84], [1.85, 4.0, -4.84], [-3.05, 4.0, -4.84], '#1d4ed8', {
+        unlit: true, stroke: '#ffffff', label: '🅿️ 北约停车场 · B2层', labelColor: '#ffffff', bias: -0.05, glow: '#38bdf8'
+      });
+      addBox(4.8, 3.5, -5.0, 2.2, 0.65, 0.22, '#059669');
+      pushQuad([3.8, 3.22, -4.87], [5.8, 3.22, -4.87], [5.8, 3.78, -4.87], [3.8, 3.78, -4.87], '#059669', {
+        unlit: true, stroke: '#a7f3d0', label: 'EXIT 出口 →', labelColor: '#ffffff', bias: -0.05, glow: '#10b981'
+      });
+
+      // Parked Neighboring Silver Car in next bay (P03)
+      buildTrafficCar(5.4, -0.3, '#94a3b8', 1);
+      pushTag(0, 0.18, 2.45, '车位 P02', '#334155', '#e2e8f0', 1.2);
+    }
+
+    // ===================== DETAILED 3D CITY STREET + CHAOFA HOTPOT =====================
+    function buildStreetTree(tx, tz) {
+      // Planter curb
+      addBox(tx, 0.16, tz, 1.05, 0.32, 1.05, '#64748b');
+      addBox(tx, 0.28, tz, 0.85, 0.12, 0.85, '#451a03');
+      // Trunk
+      addBox(tx, 1.15, tz, 0.28, 1.8, 0.28, '#78350f');
+      // Layered lush 3D foliage
+      const sway = Math.sin(sim.t * 1.8 + tx) * 0.04;
+      addBox(tx + sway, 2.35, tz, 1.55, 1.15, 1.55, '#15803d');
+      addBox(tx + sway * 1.3, 3.1, tz, 1.1, 0.8, 1.1, '#16a34a');
+      addBox(tx + sway * 1.5, 3.6, tz, 0.65, 0.45, 0.65, '#22c55e');
+    }
+
+    function buildStreetLamp(lx, lz) {
+      addBox(lx, 0.2, lz, 0.36, 0.4, 0.36, '#334155', { metallic: true });
+      addBox(lx, 2.3, lz, 0.14, 4.2, 0.14, '#475569', { metallic: true });
+      addBox(lx, 4.35, lz + 0.55, 0.12, 0.12, 1.2, '#475569', { metallic: true });
+      // Warm glowing streetlamp head
+      addBox(lx, 4.24, lz + 1.08, 0.38, 0.18, 0.5, '#fef08a', { unlit: true });
+      // Soft light pool on sidewalk/road
+      pushQuad([lx - 1.2, 0.04, lz + 2.3], [lx + 1.2, 0.04, lz + 2.3], [lx + 1.2, 0.04, lz - 0.1], [lx - 1.2, 0.04, lz - 0.1], '#fde047', {
+        unlit: true, alpha: 0.11, bias: 1.9
+      });
+    }
+
+    function buildTrafficCar(tx, tz, color, dir) {
+      addBox(tx, 0.55, tz, 2.5, 0.62, 1.28, color, { metallic: true });
+      addBox(tx - dir * 0.15, 1.05, tz, 1.35, 0.52, 1.12, color, { metallic: true });
+      addBox(tx - dir * 0.15, 1.05, tz + 0.58, 1.1, 0.36, 0.04, '#bae6fd', { unlit: true });
+      // Headlights & taillights
+      addBox(tx + dir * 1.26, 0.58, tz - 0.4, 0.08, 0.16, 0.24, '#fef08a', { unlit: true });
+      addBox(tx + dir * 1.26, 0.58, tz + 0.4, 0.08, 0.16, 0.24, '#fef08a', { unlit: true });
+      addBox(tx - dir * 1.26, 0.58, tz - 0.4, 0.08, 0.16, 0.24, '#ef4444', { unlit: true });
+      addBox(tx - dir * 1.26, 0.58, tz + 0.4, 0.08, 0.16, 0.24, '#ef4444', { unlit: true });
+      // Wheels
+      addBox(tx + 0.8, 0.28, tz + 0.64, 0.52, 0.52, 0.2, '#090d16');
+      addBox(tx - 0.8, 0.28, tz + 0.64, 0.52, 0.52, 0.2, '#090d16');
+    }
+
+    function buildLuxuryShowroom() {
+      // 1. Repair Bay Glossy Floor & Sidewalk (z: -5.4 -> 3.0)
+      const fA = isLight ? '#d6dde8' : '#162032';
+      const fB = isLight ? '#e8edf5' : '#1e2c44';
+      for (let gx = -5; gx < 9; gx++) {
+        for (let gz = -4; gz < 2; gz++) {
+          const x0 = gx * 1.45, x1 = (gx + 1) * 1.45, z0 = gz * 1.45, z1 = (gz + 1) * 1.45;
+          const isHotpotSide = x0 >= 4.2;
+          const col = isHotpotSide
+            ? ((gx + gz) % 2 === 0 ? (isLight ? '#e7e5e4' : '#292524') : (isLight ? '#d6d3d1' : '#332e2c'))
+            : ((gx + gz) % 2 === 0 ? fA : fB);
+          pushQuad([x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], col, { unlit: true, bias: 3.2 });
+        }
+      }
+
+      // Raised Sidewalk Curb along z = 2.95
+      addBox(2.2, 0.1, 3.05, 22.0, 0.2, 0.32, isLight ? '#94a3b8' : '#475569');
+
+      // 2. City Asphalt Road in Foreground (z: 3.2 -> 7.6)
+      pushQuad([-9.5, -0.02, 7.6], [13.5, -0.02, 7.6], [13.5, -0.02, 3.2], [-9.5, -0.02, 3.2], isLight ? '#475569' : '#0b1120', { unlit: true, bias: 3.4 });
+      // Yellow curb line + Dashed white center lane lines
+      pushQuad([-9.5, 0.01, 3.45], [13.5, 0.01, 3.45], [13.5, 0.01, 3.33], [-9.5, 0.01, 3.33], '#f59e0b', { unlit: true, bias: 2.8 });
+      for (let lx = -8; lx < 12; lx += 2.6) {
+        pushQuad([lx, 0.01, 5.45], [lx + 1.4, 0.01, 5.45], [lx + 1.4, 0.01, 5.28], [lx, 0.01, 5.28], '#e2e8f0', { unlit: true, bias: 2.8 });
+      }
+      // Zebra crosswalk stripes on right
+      for (let cz = 3.7; cz < 7.0; cz += 0.65) {
+        pushQuad([6.4, 0.01, cz + 0.34], [8.1, 0.01, cz + 0.34], [8.1, 0.01, cz], [6.4, 0.01, cz], '#f1f5f9', { unlit: true, alpha: 0.85, bias: 2.7 });
+      }
+
+      // Animated Passing City Traffic Cars on road!
+      const car1X = ((sim.t * 3.8 + 4) % 24) - 10;
+      const car2X = 12 - ((sim.t * 3.1 + 11) % 24);
+      buildTrafficCar(car1X, 4.4, '#f59e0b', 1);   // Yellow city taxi cruising right
+      buildTrafficCar(car2X, 6.35, '#e2e8f0', -1); // Silver sedan cruising left
+
+      // 3. Luxury Turntable Pad & LED Strips for 粤JTK306
+      pushQuad([-2.7, 0.02, 1.95], [2.8, 0.02, 1.95], [2.8, 0.02, -1.95], [-2.7, 0.02, -1.95], isLight ? '#cbd5e1' : '#0f172a', {
+        unlit: true, stroke: '#fbbf24', bias: 2.3
+      });
+      pushQuad([-2.55, 0.03, 1.78], [2.65, 0.03, 1.78], [2.65, 0.03, 1.68], [-2.55, 0.03, 1.68], '#38bdf8', { unlit: true, alpha: 0.78, bias: 2.0 });
+      pushQuad([-2.55, 0.03, -1.68], [2.65, 0.03, -1.68], [2.65, 0.03, -1.78], [-2.55, 0.03, -1.78], '#38bdf8', { unlit: true, alpha: 0.78, bias: 2.0 });
+
+      // 4. LEFT BUILDING: 2-Story「👑 健涛豪车精修中心」 (x: -6.2 -> 4.2)
+      addBox(-1.0, 2.8, -5.5, 10.4, 5.6, 0.5, isLight ? '#cbd5e1' : '#1e293b');
+      // Second floor glass showroom windows with warm glow
+      addBox(-1.0, 5.1, -5.22, 9.2, 1.15, 0.14, '#fef3c7', { unlit: true, alpha: 0.75, stroke: '#475569' });
+      addBox(-1.0, 5.8, -5.25, 10.6, 0.32, 0.7, '#0f172a', { metallic: true }); // Roof cornice
+      // Gold architectural pillars framing the garage
+      addBox(-5.9, 2.8, -5.1, 0.5, 5.6, 0.6, '#d97706', { metallic: true });
+      addBox(4.0, 2.8, -5.1, 0.5, 5.6, 0.6, '#d97706', { metallic: true });
+      // Overhead cyan workshop LED bars
+      addBox(-3.2, 4.5, -4.95, 2.8, 0.12, 0.24, '#38bdf8', { unlit: true });
+      addBox(1.2, 4.5, -4.95, 2.8, 0.12, 0.24, '#38bdf8', { unlit: true });
+
+      // Illuminated 3D Signboard: 健涛豪车精修中心
+      // Illuminated 3D Signboard: 健涛豪车精修中心 (with golden neon bloom!)
+      addBox(-1.0, 3.82, -5.05, 6.6, 1.0, 0.34, '#0f172a', { metallic: true });
+      pushQuad([-4.15, 3.4, -4.86], [2.15, 3.4, -4.86], [2.15, 4.24, -4.86], [-4.15, 4.24, -4.86], '#0f172a', {
+        unlit: true, stroke: '#fbbf24', label: '👑 健涛豪车精修中心', labelColor: '#fde047', bias: -0.05, glow: '#fbbf24'
+      });
+      // Soft sapphire-gold neon reflection pool on garage floor
+      pushQuad([-4.2, 0.03, -2.1], [2.2, 0.03, -2.1], [2.2, 0.03, -4.8], [-4.2, 0.03, -4.8], '#38bdf8', {
+        unlit: true, alpha: 0.09, bias: 2.1
+      });
+
+      // Garage Equipment Props: 2-Post Hydraulic Lift Pillars, Tool Cabinet, Spare Tires, Diagnostic Screen
+      addBox(-1.8, 1.75, -3.55, 0.34, 3.5, 0.34, '#dc2626', { metallic: true });
+      addBox(1.8, 1.75, -3.55, 0.34, 3.5, 0.34, '#dc2626', { metallic: true });
+      addBox(0, 3.42, -3.55, 3.9, 0.18, 0.24, '#94a3b8', { metallic: true });
+      // Red-Gold Tool Cabinet
+      addBox(-4.8, 0.85, -4.3, 1.35, 1.7, 0.8, '#b91c1c', { metallic: true });
+      addBox(-4.8, 1.74, -4.3, 1.42, 0.1, 0.86, '#fbbf24', { metallic: true });
+      // Stacked Spare Tires
+      addBox(-3.6, 0.22, -4.4, 0.72, 0.38, 0.72, '#0f172a');
+      addBox(-3.6, 0.62, -4.4, 0.72, 0.38, 0.72, '#1e293b');
+      addBox(-3.6, 1.02, -4.4, 0.72, 0.38, 0.72, '#0f172a');
+      // Diagnostic Monitor Stand
+      addBox(3.1, 0.65, -4.3, 0.16, 1.3, 0.16, '#475569');
+      addBox(3.1, 1.45, -4.25, 0.78, 0.56, 0.12, '#0f172a', { stroke: '#38bdf8' });
+      addBox(3.1, 1.45, -4.18, 0.66, 0.42, 0.04, '#38bdf8', { unlit: true, glow: '#38bdf8' });
+
+      // 5. RIGHT NEIGHBOR BUILDING:「🍲 潮发牛肉火锅」(x: 4.3 -> 11.4)
+      addBox(7.85, 2.9, -5.5, 7.1, 5.8, 0.55, '#450a0a', { sheen: true });
+      addBox(7.85, 5.9, -5.25, 7.3, 0.32, 0.75, '#991b1b', { metallic: true });
+      // Warm Glowing Ground-Floor Restaurant Dining Windows
+      addBox(7.85, 1.45, -5.18, 5.6, 2.35, 0.14, '#fef08a', { unlit: true, alpha: 0.88, stroke: '#b45309', glow: '#f59e0b' });
+      // Warm crimson-amber reflection spilling onto sidewalk & street outside Chaofa Hotpot!
+      pushQuad([4.6, 0.03, 1.2], [11.0, 0.03, 1.2], [11.0, 0.03, -4.9], [4.6, 0.03, -4.9], '#f97316', {
+        unlit: true, alpha: 0.12, bias: 2.1
+      });
+      pushQuad([5.0, 0.02, 5.2], [10.6, 0.02, 5.2], [10.6, 0.02, 3.3], [5.0, 0.02, 3.3], '#ef4444', {
+        unlit: true, alpha: 0.09, bias: 2.5
+      });
+      // Cozy wooden window mullions
+      addBox(6.4, 1.45, -5.08, 0.14, 2.35, 0.14, '#78350f');
+      addBox(9.3, 1.45, -5.08, 0.14, 2.35, 0.14, '#78350f');
+      // Upstairs restaurant private room windows
+      addBox(6.3, 5.05, -5.18, 2.2, 1.05, 0.12, '#fde68a', { unlit: true, alpha: 0.78, stroke: '#78350f', glow: '#fbbf24' });
+      addBox(9.4, 5.05, -5.18, 2.2, 1.05, 0.12, '#fde68a', { unlit: true, alpha: 0.78, stroke: '#78350f', glow: '#fbbf24' });
+
+      // Iconic Crimson & Gold 3D Signboard:「🍲 潮发牛肉火锅」(with warm neon bloom!)
+      addBox(7.85, 3.72, -4.95, 6.2, 1.25, 0.38, '#b91c1c', { metallic: true });
+      pushQuad([4.85, 3.16, -4.74], [10.85, 3.16, -4.74], [10.85, 4.28, -4.74], [4.85, 4.28, -4.74], '#b91c1c', {
+        unlit: true, stroke: '#fde047', label: '🍲 潮发牛肉火锅', labelColor: '#fef08a', bias: -0.06, glow: '#ef4444'
+      });
+      pushTag(7.85, 2.82, -4.6, '🥩 鲜切黄牛肉 · 现宰直供', '#7f1d1d', '#fde047', -0.15);
+
+      // Swaying Glowing 3D Red Chinese Lanterns!
+      const lSway = Math.sin(sim.t * 2.4) * 0.12;
+      [5.2, 7.85, 10.4].forEach(lx => {
+        addBox(lx, 2.95, -4.45, 0.05, 0.4, 0.05, '#fbbf24');
+        addBox(lx + lSway, 2.55, -4.45, 0.44, 0.52, 0.44, '#ef4444', { unlit: true, glow: '#ef4444' });
+        addBox(lx + lSway, 2.82, -4.45, 0.24, 0.08, 0.24, '#fbbf24', { unlit: true });
+        addBox(lx + lSway, 2.26, -4.45, 0.24, 0.08, 0.24, '#fbbf24', { unlit: true });
+      });
+
+      // Sidewalk Menu Standee outside Chaofa Hotpot
+      addBox(5.6, 0.65, -2.5, 0.72, 1.25, 0.14, '#991b1b', { ry: -0.25, stroke: '#fbbf24' });
+      pushTag(5.6, 1.48, -2.5, '🍲 潮发牛肉', '#b91c1c', '#fef08a', -0.2);
+
+      // 6. City Street Props: Trees & Glowing Streetlamps
+      buildStreetTree(-6.2, 1.8);
+      buildStreetTree(9.2, 1.8);
+      buildStreetLamp(-4.2, 2.55);
+      buildStreetLamp(5.2, 2.55);
+    }
+
+    function buildLuxuryCar() {
+      const shakeZ = sim.carShake > 0 ? Math.sin(sim.t * 68) * 0.12 * sim.carShake : 0;
+      const idleY = sim.lightsOn ? Math.sin(sim.t * 38) * 0.032 : 0;
+      const cx = sim.carX, cy = idleY, cz = shakeZ;
+
+      // Soft ambient occlusion shadow + subtle cyan-gold underglow!
+      pushQuad([cx - 2.45, 0.03, cz + 1.25], [cx + 2.45, 0.03, cz + 1.25], [cx + 2.45, 0.03, cz - 1.25], [cx - 2.45, 0.03, cz - 1.25], '#000000', {
+        unlit: true, alpha: 0.38, bias: 1.8
+      });
+      if (sim.lightsOn) {
+        pushQuad([cx - 2.2, 0.04, cz + 1.15], [cx + 2.2, 0.04, cz + 1.15], [cx + 2.2, 0.04, cz - 1.15], [cx - 2.2, 0.04, cz - 1.15], '#38bdf8', {
+          unlit: true, alpha: 0.22, bias: 1.7, glow: '#38bdf8'
+        });
+      }
+
+      // Sculpted Pearlescent Sapphire-Blue Luxury Body + Gold Aero Skirt
+      addBox(cx - 0.55, cy + 0.84, cz, 3.2, 0.84, 2.06, '#1d4ed8', { metallic: true, sheen: true });
+      addBox(cx, cy + 0.44, cz, 4.38, 0.12, 2.12, '#fbbf24', { metallic: true, sheen: true });
+
+      // Front Engine Bay Shell
+      addBox(cx + 1.58, cy + 0.62, cz, 1.15, 0.42, 2.06, '#1d4ed8', { metallic: true, sheen: true });
+      addBox(cx + 1.58, cy + 1.0, cz + 0.95, 1.15, 0.4, 0.16, '#1e40af', { metallic: true });
+      addBox(cx + 1.58, cy + 1.0, cz - 0.95, 1.15, 0.4, 0.16, '#1e40af', { metallic: true });
+      addBox(cx + 2.08, cy + 1.0, cz, 0.14, 0.4, 1.78, '#1e40af', { metallic: true });
+      addBox(cx + 1.52, cy + 0.84, cz, 1.0, 0.08, 1.72, '#090d16');
+
+      // 3D Battery inside engine bay (with old cables, corrosion crust, loosening/tightening bolts & new power cables!)
+      if (sim.batteryState === 'dead') {
+        const liftY = sim.deadBatLift * 1.45;
+        addBox(cx + 1.52, cy + 1.1 + liftY, cz, 0.68, 0.46, 0.88, '#ef4444', { metallic: true });
+        addBox(cx + 1.52, cy + 1.37 + liftY, cz - 0.24, 0.14, 0.12, 0.14, '#7f1d1d');
+        addBox(cx + 1.52, cy + 1.37 + liftY, cz + 0.24, 0.14, 0.12, 0.14, '#334155');
+        // Old cables still clamped until disconnected!
+        if (!sim.oldPosOff) addBox(cx + 1.28, cy + 1.37 + liftY, cz - 0.45, 0.46, 0.08, 0.09, '#dc2626', { ry: 0.45 });
+        if (!sim.oldNegOff) addBox(cx + 1.28, cy + 1.37 + liftY, cz + 0.45, 0.46, 0.08, 0.09, '#1e293b', { ry: -0.45 });
+        if (sim.unscrewTaps < 3) {
+          const boltLift = sim.unscrewTaps * 0.08;
+          addBox(cx + 1.24, cy + 1.36 + boltLift + liftY, cz, 0.12, 0.16, 0.12, '#e2e8f0', { metallic: true, ry: sim.unscrewTaps * 0.9 });
+          addBox(cx + 1.8, cy + 1.36 + boltLift + liftY, cz, 0.12, 0.16, 0.12, '#e2e8f0', { metallic: true, ry: -sim.unscrewTaps * 0.9 });
+        }
+      } else if (sim.batteryState === 'none' && sim.phase === 'miao_clean') {
+        // 3D green-white corrosion crust in empty tray shrinking as player scrubs!
+        const rem = Math.max(0.05, 1 - sim.cleanProgress / 100);
+        addBox(cx + 1.52, cy + 0.92, cz, 0.72 * rem, 0.12 * rem, 0.92 * rem, '#84cc16', { unlit: true, alpha: 0.9 });
+        addBox(cx + 1.44, cy + 0.96, cz - 0.18, 0.35 * rem, 0.1 * rem, 0.35 * rem, '#ecfccb', { unlit: true, alpha: 0.9 });
+      } else if (sim.batteryState === 'new') {
+        addBox(cx + 1.52, cy + 1.1, cz, 0.68, 0.46, 0.88, '#10b981', { metallic: true, glow: '#10b981' });
+        addBox(cx + 1.52, cy + 1.38, cz - 0.26, 0.16, 0.14, 0.16, sim.posWired ? '#ef4444' : '#fca5a5', { unlit: sim.posWired });
+        addBox(cx + 1.52, cy + 1.38, cz + 0.26, 0.16, 0.14, 0.16, sim.negWired ? '#38bdf8' : '#94a3b8', { unlit: sim.negWired });
+        // New clamp bolts visibly descending & locking down as Zhou Jiabao tightens!
+        const b1Y = sim.newBoltTaps >= 1 ? 1.34 : 1.5;
+        const b2Y = sim.newBoltTaps >= 2 ? 1.34 : 1.5;
+        addBox(cx + 1.24, cy + b1Y, cz, 0.12, 0.14, 0.12, '#fbbf24', { metallic: true });
+        addBox(cx + 1.8, cy + b2Y, cz, 0.12, 0.14, 0.12, '#fbbf24', { metallic: true });
+        if (sim.posWired) {
+          addBox(cx + 1.28, cy + 1.38, cz - 0.46, 0.48, 0.08, 0.09, '#ef4444', { unlit: true, ry: 0.45, glow: '#ef4444' });
+        }
+        if (sim.negWired) {
+          addBox(cx + 1.28, cy + 1.38, cz + 0.46, 0.48, 0.08, 0.09, '#0f172a', { stroke: '#38bdf8', ry: -0.45, glow: '#38bdf8' });
+        }
+      }
+
+      // Swinging 3D Metallic Hood
+      const hAng = sim.hoodAngle * 0.94;
+      const hx = cx + 1.0 + Math.cos(hAng) * 0.58;
+      const hy = cy + 1.26 + Math.sin(hAng) * 0.58;
+      addBox(hx, hy, cz, 1.16, 0.1, 2.0, '#2563eb', { rz: hAng, metallic: true, sheen: true });
+
+      // Sleek Sculpted Aerodynamic Coupe Cabin (Sloped Front Windshield & Fastback Rear!)
+      addBox(cx - 0.38, cy + 1.66, cz, 1.65, 0.78, 1.78, '#1e40af', { metallic: true, sheen: true });
+      addBox(cx - 0.38, cy + 2.07, cz, 1.55, 0.06, 1.5, '#0f172a', { metallic: true }); // Glossy panoramic roof
+      // Sloped Aerodynamic Front Windshield (+X)
+      pushQuad(
+        [cx + 0.95, cy + 1.28, cz + 0.86], [cx + 0.95, cy + 1.28, cz - 0.86],
+        [cx + 0.44, cy + 2.04, cz - 0.84], [cx + 0.44, cy + 2.04, cz + 0.84],
+        '#7dd3fc', { unlit: true, alpha: 0.88, stroke: '#e2e8f0', sheen: true }
+      );
+      // Fastback Sloped Rear Glass (-X)
+      pushQuad(
+        [cx - 1.2, cy + 2.04, cz + 0.84], [cx - 1.2, cy + 2.04, cz - 0.84],
+        [cx - 1.82, cy + 1.28, cz - 0.86], [cx - 1.82, cy + 1.28, cz + 0.86],
+        '#7dd3fc', { unlit: true, alpha: 0.85, stroke: '#e2e8f0' }
+      );
+      // Side Tinted Windows with Chrome Trim
+      addBox(cx - 0.38, cy + 1.66, cz + 0.91, 1.48, 0.52, 0.04, '#bae6fd', { unlit: true, stroke: '#e2e8f0' });
+      addBox(cx - 0.38, cy + 1.66, cz - 0.91, 1.48, 0.52, 0.04, '#bae6fd', { unlit: true, stroke: '#e2e8f0' });
+
+      // Chrome & Gold Front Grille
+      addBox(cx + 2.16, cy + 0.84, cz, 0.08, 0.32, 1.06, '#0f172a', { stroke: '#fbbf24' });
+
+      // LED Matrix Headlights with Neon Glow + Volumetric Gold Beams
+      const lit = sim.lightsOn || (sim.lightFlicker > 0 && Math.sin(sim.t * 48) > 0);
+      const hCol = lit ? '#fef08a' : '#e2e8f0';
+      addBox(cx + 2.16, cy + 0.92, cz - 0.72, 0.08, 0.22, 0.38, hCol, { unlit: lit, glow: lit ? '#fde047' : null });
+      addBox(cx + 2.16, cy + 0.92, cz + 0.72, 0.08, 0.22, 0.38, hCol, { unlit: lit, glow: lit ? '#fde047' : null });
+
+      if (lit) {
+        [-0.72, 0.72].forEach(lz => {
+          pushQuad(
+            [cx + 2.22, cy + 0.92, cz + lz - 0.16],
+            [cx + 5.2, cy + 0.12, cz + lz - 0.75],
+            [cx + 5.2, cy + 0.12, cz + lz + 0.75],
+            [cx + 2.22, cy + 0.92, cz + lz + 0.16],
+            '#fef08a', { unlit: true, alpha: 0.28, doubleSided: true }
+          );
+        });
+      }
+
+      // Rear LED Taillight Bar + Dual Chrome Exhausts
+      addBox(cx - 2.16, cy + 0.92, cz, 0.08, 0.16, 1.8, '#ef4444', { unlit: sim.lightsOn });
+      addBox(cx - 2.18, cy + 0.45, cz - 0.55, 0.18, 0.14, 0.18, '#e2e8f0', { metallic: true });
+      addBox(cx - 2.18, cy + 0.45, cz + 0.55, 0.18, 0.14, 0.18, '#e2e8f0', { metallic: true });
+
+      // 3D Blue Chinese License Plate: 粤JTK306
+      const px = cx + 2.2;
+      pushQuad(
+        [px, cy + 0.44, cz + 0.58], [px, cy + 0.44, cz - 0.58],
+        [px, cy + 0.72, cz - 0.58], [px, cy + 0.72, cz + 0.58],
+        '#1d4ed8', { unlit: true, stroke: '#ffffff', label: '粤JTK306', labelColor: '#ffffff', bias: -0.08 }
+      );
+      pushTag(cx + 0.05, cy + 2.48, cz, '蓝牌 粤JTK306', '#1d4ed8', '#ffffff', -0.2);
+
+      // 4 Alloy Wheels with Gold Hubcaps
+      const wRot = sim.phase === 'drive_in' ? -sim.t * 9 : 0;
+      [[cx + 1.34, 0.43, cz + 1.05], [cx + 1.34, 0.43, cz - 1.05], [cx - 1.28, 0.43, cz + 1.05], [cx - 1.28, 0.43, cz - 1.05]].forEach(([wx, wy, wz]) => {
+        addBox(wx, wy, wz, 0.82, 0.82, 0.34, '#090d16', { rz: wRot });
+        addBox(wx, wy, wz + (wz > cz ? 0.05 : -0.05), 0.42, 0.42, 0.28, '#fbbf24', { rz: wRot, metallic: true });
+      });
+
+      // Draggable 3D New Battery floating near Zhou Jiabao during 'drag_in_new'
+      if (sim.phase === 'drag_in_new') {
+        const nb = sim.newBatPos;
+        addBox(nb.x, nb.y, nb.z, 0.68, 0.46, 0.88, '#10b981', { metallic: true, unlit: true });
+        addBox(nb.x, nb.y + 0.28, nb.z - 0.22, 0.14, 0.12, 0.14, '#ef4444', { unlit: true });
+        addBox(nb.x, nb.y + 0.28, nb.z + 0.22, 0.14, 0.12, 0.14, '#38bdf8', { unlit: true });
+      }
+    }
+
+    function buildChar(x, z, name, role, opts = {}) {
+      const { walking = false, wrenchAnim = 0, cheer = false, carrying = null } = opts;
+      const isBoss = role === 'tao';
+      const isMiao = role === 'miao';
+      const isBao  = role === 'bao';
+
+      const bob = walking ? Math.abs(Math.sin(sim.t * 14)) * 0.15 : (cheer ? Math.abs(Math.sin(sim.t * 10)) * 0.36 : 0);
+      const leg = walking ? Math.sin(sim.t * 14) * 0.45 : 0;
+
+      // Shadow
+      pushQuad([x - 0.46, 0.03, z + 0.46], [x + 0.46, 0.03, z + 0.46], [x + 0.46, 0.03, z - 0.46], [x - 0.46, 0.03, z - 0.46], '#000000', {
+        unlit: true, alpha: 0.25, bias: 1.7
+      });
+
+      const shirt = isBoss ? '#0f172a' : (isMiao ? '#0284c7' : '#ea580c');
+      const pants = isBoss ? '#1e293b' : (isMiao ? '#1e3a8a' : '#0f172a');
+      const skin  = isMiao ? '#ffe4cc' : '#fed7aa';
+
+      // Legs
+      addBox(x - 0.16, bob + 0.38, z, 0.23, 0.74, 0.23, pants, { rx: leg });
+      addBox(x + 0.16, bob + 0.38, z, 0.23, 0.74, 0.23, pants, { rx: -leg });
+
+      // Torso (slim fitted for girl Zhou Jianmiao, tailored luxury suit for handsome Zhou Jiantao)
+      const tw = isMiao ? 0.56 : 0.66;
+      const td = isMiao ? 0.44 : 0.52;
+      addBox(x, bob + 1.12, z, tw, 0.84, td, shirt, { metallic: isBoss });
+
+      if (isBoss) {
+        // Handsome tailored white V-shirt & gold tie on front (+Z)
+        addBox(x, bob + 1.32, z + 0.27, 0.24, 0.34, 0.04, '#f8fafc', { unlit: true });
+        addBox(x, bob + 1.18, z + 0.29, 0.08, 0.42, 0.04, '#fbbf24', { unlit: true });
+        // Orbiting golden handsome sparkles around Zhou Jiantao!
+        for (let s = 0; s < 3; s++) {
+          const ang = sim.t * 2.2 + s * (Math.PI * 2 / 3);
+          pushDot(x + Math.cos(ang) * 0.72, bob + 2.15 + Math.sin(sim.t * 4 + s) * 0.16, z + Math.sin(ang) * 0.72, 0.075, '#fde047', 0.95, true);
+        }
+      }
+
+      // Arms
+      const armRot = cheer ? 2.6 : (wrenchAnim > 0 ? Math.sin(wrenchAnim * 28) * 0.9 - 0.8 : 0);
+      addBox(x - (tw * 0.5 + 0.12), bob + 1.14 + (cheer ? 0.35 : 0), z, 0.2, 0.68, 0.2, shirt, { rz: armRot });
+      addBox(x + (tw * 0.5 + 0.12), bob + 1.14 + (cheer ? 0.35 : 0), z, 0.2, 0.68, 0.2, shirt, { rz: cheer ? -2.6 : 0 });
+
+      if (wrenchAnim > 0) {
+        addBox(x - 0.48, bob + 1.28 + Math.sin(wrenchAnim * 28) * 0.26, z + 0.2, 0.7, 0.1, 0.1, '#f8fafc', { rz: armRot, metallic: true });
+      }
+      if (carrying === 'dead') {
+        addBox(x, bob + 1.15, z + 0.46, 0.56, 0.38, 0.48, '#ef4444');
+      }
+
+      // 3D Head
+      const hy = bob + 1.86;
+      addBox(x, hy, z, 0.6, 0.6, 0.58, skin);
+
+      // Eyes on front (+Z)
+      addBox(x - 0.13, hy + 0.02, z + 0.3, 0.08, 0.07, 0.03, '#0f172a', { unlit: true });
+      addBox(x + 0.13, hy + 0.02, z + 0.3, 0.08, 0.07, 0.03, '#0f172a', { unlit: true });
+
+      // === CHARACTER-SPECIFIC 3D HAIR & GLASSES ===
+      if (isBoss) {
+        // 周健涛：超级帅气大背头/偏分蓬松发型 + 自信剑眉
+        addBox(x, hy + 0.32, z - 0.02, 0.64, 0.18, 0.62, '#0f172a', { metallic: true });
+        addBox(x + 0.1, hy + 0.4, z + 0.12, 0.46, 0.14, 0.38, '#1e293b', { rz: -0.18, metallic: true });
+        addBox(x - 0.26, hy + 0.16, z - 0.05, 0.12, 0.36, 0.54, '#0f172a');
+        addBox(x + 0.26, hy + 0.16, z - 0.05, 0.12, 0.36, 0.54, '#0f172a');
+        addBox(x, hy + 0.05, z - 0.3, 0.58, 0.46, 0.08, '#0f172a');
+        // Handsome eyebrows
+        addBox(x - 0.13, hy + 0.12, z + 0.3, 0.13, 0.035, 0.03, '#0f172a', { unlit: true, rz: -0.1 });
+        addBox(x + 0.13, hy + 0.12, z + 0.3, 0.13, 0.035, 0.03, '#0f172a', { unlit: true, rz: 0.1 });
+      } else if (isMiao) {
+        // 周健苗：女生 + 飘逸长发 + 金丝细框眼镜!
+        const hairCol = '#1c1917';
+        // Top hair & neat bangs
+        addBox(x, hy + 0.31, z - 0.03, 0.66, 0.16, 0.64, hairCol);
+        addBox(x, hy + 0.2, z + 0.28, 0.56, 0.12, 0.08, hairCol);
+        // Long flowing hair down back & both shoulders!
+        addBox(x, hy - 0.32, z - 0.3, 0.68, 1.18, 0.16, hairCol);
+        addBox(x - 0.33, hy - 0.18, z - 0.04, 0.14, 0.96, 0.44, hairCol);
+        addBox(x + 0.33, hy - 0.18, z - 0.04, 0.14, 0.96, 0.44, hairCol);
+        // Rosy blush
+        addBox(x - 0.2, hy - 0.08, z + 0.3, 0.09, 0.05, 0.02, '#fda4af', { unlit: true });
+        addBox(x + 0.2, hy - 0.08, z + 0.3, 0.09, 0.05, 0.02, '#fda4af', { unlit: true });
+        // Thin Gold-Wire Glasses (金丝细框眼镜)
+        pushQuad([x - 0.25, hy - 0.06, z + 0.33], [x - 0.04, hy - 0.06, z + 0.33], [x - 0.04, hy + 0.1, z + 0.33], [x - 0.25, hy + 0.1, z + 0.33], '#ffffff', { unlit: true, alpha: 0.22, stroke: '#fbbf24', bias: -0.05 });
+        pushQuad([x + 0.04, hy - 0.06, z + 0.33], [x + 0.25, hy - 0.06, z + 0.33], [x + 0.25, hy + 0.1, z + 0.33], [x + 0.04, hy + 0.1, z + 0.33], '#ffffff', { unlit: true, alpha: 0.22, stroke: '#fbbf24', bias: -0.05 });
+        addBox(x, hy + 0.03, z + 0.33, 0.08, 0.025, 0.02, '#fbbf24', { unlit: true });
+      } else if (isBao) {
+        // 周家宝：锡纸烫（多簇立体尖刺卷发）+ 黑色粗框眼镜!
+        const permCol = '#090d16';
+        addBox(x, hy + 0.3, z - 0.02, 0.64, 0.14, 0.62, permCol);
+        // Spiky 3D 锡纸烫 tufts sticking up in textured angles!
+        const spikes = [
+          [-0.22, 0.44,  0.14,  0.25, -0.3],
+          [ 0.0,  0.48,  0.18,  0.2,   0.08],
+          [ 0.22, 0.44,  0.12, -0.25,  0.32],
+          [-0.18, 0.46, -0.14, -0.2,  -0.28],
+          [ 0.05, 0.5,  -0.12, -0.15,  0.18],
+          [ 0.24, 0.43, -0.16, -0.3,   0.25],
+          [-0.3,  0.34,  0.02,  0.1,  -0.55],
+          [ 0.3,  0.34,  0.02,  0.1,   0.55]
+        ];
+        for (const [sx, sy, sz, rx, rz] of spikes) {
+          addBox(x + sx, hy + sy, z + sz, 0.14, 0.24, 0.14, permCol, { rx, rz });
+        }
+        // Thick Black-Rimmed Glasses (黑色粗框眼镜)
+        addBox(x - 0.15, hy + 0.12, z + 0.33, 0.24, 0.055, 0.04, '#090d16', { unlit: true });
+        addBox(x - 0.15, hy - 0.06, z + 0.33, 0.24, 0.055, 0.04, '#090d16', { unlit: true });
+        addBox(x - 0.25, hy + 0.03, z + 0.33, 0.055, 0.2, 0.04, '#090d16', { unlit: true });
+        addBox(x - 0.05, hy + 0.03, z + 0.33, 0.055, 0.2, 0.04, '#090d16', { unlit: true });
+
+        addBox(x + 0.15, hy + 0.12, z + 0.33, 0.24, 0.055, 0.04, '#090d16', { unlit: true });
+        addBox(x + 0.15, hy - 0.06, z + 0.33, 0.24, 0.055, 0.04, '#090d16', { unlit: true });
+        addBox(x + 0.05, hy + 0.03, z + 0.33, 0.055, 0.2, 0.04, '#090d16', { unlit: true });
+        addBox(x + 0.25, hy + 0.03, z + 0.33, 0.055, 0.2, 0.04, '#090d16', { unlit: true });
+        // Thick bridge
+        addBox(x, hy + 0.04, z + 0.33, 0.1, 0.055, 0.04, '#090d16', { unlit: true });
+      }
+
+      const tagText = isBoss ? `✨👑 ${name}` : (isMiao ? `👓 ${name}` : `🕶️ ${name}`);
+      pushTag(x, bob + 2.75, z, tagText, isBoss ? '#b45309' : shirt, '#ffffff', -0.35);
+    }
+
+    // ===================== INTERACTIVE 3D TOUCH OVERLAYS =====================
+    function drawPulseTarget(x, y, label, color = '#fbbf24', arrow = '') {
+      const pulse = 1 + Math.sin(sim.t * 7) * 0.14;
+      ctx.save();
+      ctx.translate(x, y);
+      // Outer glowing ring
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner translucent disc
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      // Label pill
+      ctx.font = 'bold 12px sans-serif';
+      const txt = arrow ? `${arrow} ${label}` : label;
+      const tw = ctx.measureText(txt).width + 16;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.beginPath();
+      ctx.roundRect(-tw / 2, -38, tw, 24, 12);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, 0, -26);
+      ctx.restore();
+    }
+
+    function drawDirectTouchGuides() {
+      Object.keys(hotspots).forEach(k => delete hotspots[k]);
+
+      const pCar = project([sim.carX + 0.5, 1.4, 0]);
+      const pHood = project([sim.carX + 1.55, 1.35 + sim.hoodAngle * 0.7, 0]);
+      const pBat = project([sim.carX + 1.52, 1.25 + sim.deadBatLift * 1.45, 0]);
+      const pBay = project([sim.carX + 1.52, 1.15, 0]);
+      const pNewBat = project([sim.newBatPos.x, sim.newBatPos.y, sim.newBatPos.z]);
+      const pPos = project([sim.carX + 1.52, 1.45, -0.32]);
+      const pNeg = project([sim.carX + 1.52, 1.45, 0.32]);
+
+      if (pCar) hotspots.car = { x: pCar[0], y: pCar[1], r: 54 };
+      if (pHood) hotspots.hood = { x: pHood[0], y: pHood[1], r: 42 };
+      if (pBat) hotspots.battery = { x: pBat[0], y: pBat[1], r: 36 };
+      if (pBay) hotspots.baySlot = { x: pBay[0], y: pBay[1], r: 36 };
+      if (pNewBat) hotspots.newBat = { x: pNewBat[0], y: pNewBat[1], r: 42 };
+      if (pPos) hotspots.posPole = { x: pPos[0], y: pPos[1], r: 26 };
+      if (pNeg) hotspots.negPole = { x: pNeg[0], y: pNeg[1], r: 26 };
+
+      if (sim.phase === 'tap_crank' && pCar) {
+        drawPulseTarget(pCar[0], pCar[1], '点车打火', '#fbbf24', '🔑');
+      } else if (sim.phase === 'call_prompt') {
+        // Floating luxury gold-trimmed phone card right on screen!
+        const bob = Math.sin(sim.t * 8) * 3;
+        const bx = W / 2 - 98, by = 58 + bob, bw = 196, bh = 58;
+        hotspots.phoneBtn = { x: bx, y: by, w: bw, h: bh };
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 16); ctx.fill();
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.arc(bx + 28, by + 29, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('📞', bx + 28, by + 30);
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fde047';
+        ctx.fillText('🎁 彩蛋：点我打给国财叔叔', bx + 52, by + 21);
+        ctx.font = '11px sans-serif'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('车打不着火，快请教叔叔！', bx + 52, by + 40);
+        ctx.restore();
+      } else if (sim.phase === 'calling' || sim.phase === 'guocai_talk') {
+        const sc = sim.guocaiPop;
+        if (sc > 0.05) {
+          const cw = 264, ch = 114;
+          hotspots.guocaiCard = { x: W / 2 - cw / 2, y: 120 - ch / 2, w: cw, h: ch };
+          ctx.save();
+          ctx.translate(W / 2, 120);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+          ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 16); ctx.fill();
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath(); ctx.roundRect(-118, -46, 124, 20, 10); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(sim.phase === 'calling' ? '📞 正在呼叫…' : '🟢 国财叔叔 · 彩蛋', -110, -32);
+
+          // Avatar
+          ctx.save();
+          ctx.translate(-82, 14);
+          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(0, 2, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(0, -3, 16, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+          ctx.strokeRect(-10, -3, 8, 6); ctx.strokeRect(2, -3, 8, 6);
+          ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(2, 0); ctx.stroke();
+          const mh = sim.phase === 'guocai_talk' ? 2 + Math.abs(Math.sin(sim.t * 15)) * 4 : 1.5;
+          ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.ellipse(0, 9, 4, mh, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 14px sans-serif';
+          ctx.fillText('国财叔叔', -46, -8);
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+          if (sim.phase === 'calling') {
+            ctx.fillText('嘟——嘟—— 正在响铃…', -46, 14);
+          } else {
+            ctx.fillText('“肯定是电瓶坏了！找周健涛', -46, 12);
+            ctx.fillText('让健苗家宝换新！”', -46, 29);
+            ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('👆 点此卡片马上开工 →', -46, 46);
+          }
+          ctx.restore();
+        }
+      } else if (sim.phase === 'open_hood' && pHood) {
+        drawPulseTarget(pHood[0], pHood[1], '向上划开引擎盖', '#fbbf24', '⬆️');
+      } else if (sim.phase === 'miao_test_volt' && pBat) {
+        drawPulseTarget(pBat[0], pBat[1], '点红电瓶测电压', '#fbbf24', '📟');
+      } else if (sim.phase === 'miao_disconnect') {
+        if (!sim.oldNegOff && pNeg) drawPulseTarget(pNeg[0], pNeg[1], '1.先拆负极(-)', '#38bdf8', '⚫');
+        if (!sim.oldPosOff && pPos) drawPulseTarget(pPos[0], pPos[1], sim.oldNegOff ? '2.再拆正极(+)' : '后拆正极(+)', '#ef4444', '🔴');
+      } else if (sim.phase === 'miao_unscrew' && pBat) {
+        drawPulseTarget(pBat[0], pBat[1], `点红电瓶松螺丝 ${sim.unscrewTaps}/3`, '#facc15', '🔧');
+      } else if (sim.phase === 'drag_out_dead' && pBat) {
+        drawPulseTarget(pBat[0], pBat[1], '按住向上拖出坏电瓶', '#ef4444', '⬆️');
+      } else if (sim.phase === 'miao_clean' && pBay) {
+        drawPulseTarget(pBay[0], pBay[1], `来回搓擦除锈 ${Math.round(sim.cleanProgress)}%`, '#84cc16', '🧹');
+      } else if (sim.phase === 'drag_in_new' && pNewBat && pBay) {
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(pNewBat[0], pNewBat[1]);
+        ctx.lineTo(pBay[0], pBay[1]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        drawPulseTarget(pBay[0], pBay[1], '拖到这里', '#34d399', '🎯');
+        drawPulseTarget(pNewBat[0], pNewBat[1], '拖动绿电瓶', '#10b981', '🔋');
+      } else if (sim.phase === 'bao_bolt_new' && pBat) {
+        drawPulseTarget(pBat[0], pBat[1], `点绿电瓶锁紧螺丝 ${sim.newBoltTaps}/2`, '#fbbf24', '🔩');
+      } else if (sim.phase === 'wire_poles') {
+        if (!sim.posWired && pPos) drawPulseTarget(pPos[0], pPos[1], '1.先接正极(+)', '#ef4444', '🔴');
+        if (!sim.negWired && pNeg) drawPulseTarget(pNeg[0], pNeg[1], sim.posWired ? '2.再接负极(-)' : '后接负极(-)', '#38bdf8', '⚫');
+      } else if (sim.phase === 'bao_retest' && pBat) {
+        drawPulseTarget(pBat[0], pBat[1], '点绿电瓶复测电压', '#34d399', '📟');
+      } else if (sim.phase === 'close_hood' && pHood) {
+        drawPulseTarget(pHood[0], pHood[1], '向下划盖好引擎盖', '#34d399', '⬇️');
+      } else if (sim.phase === 'tap_start' && pCar) {
+        drawPulseTarget(pCar[0], pCar[1], '点车一键启动!', '#10b981', '🔑');
+      }
+
+      // Floating Digital Multimeter Readout Card when measuring voltage!
+      if (sim.voltReading) {
+        const isGood = sim.voltReading === '12.8V';
+        const mx = 14, my = 52, mw = 148, mh = 54;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.fill();
+        ctx.strokeStyle = isGood ? '#10b981' : '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('📟 数字万用表实测', mx + 10, my + 16);
+        ctx.fillStyle = isGood ? '#34d399' : '#f87171';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(sim.voltReading, mx + 10, my + 40);
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(isGood ? '正常 ✓' : '亏电 !', mx + 84, my + 39);
+        ctx.restore();
+      }
+    }
+
+    // ===================== MAIN 60FPS LOOP =====================
+    let lastTs = performance.now();
+    applyPhaseCam();
+    setDlg('🚗', '粤JTK306 车主', '🅿️ 北约停车场', '“在北约停车场准备开车回家，直接点 粤JTK306 拧钥匙打火试试！”', '步骤 1/10 · 🅿️ 北约停车场点车打火');
+
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      sim.t += dt;
+      if (sim.sceneFade > 0) sim.sceneFade = Math.max(0, sim.sceneFade - dt * 1.8);
+
+      // Drive-in to repair shop after calling Uncle Guocai
+      if (sim.phase === 'drive_in_shop') {
+        sim.carX += (0 - sim.carX) * Math.min(1, dt * 3.6);
+        if (Math.abs(sim.carX) < 0.06) {
+          sim.carX = 0;
+          sim.phase = 'open_hood';
+          sim.miao.tx = 2.55; sim.miao.tz = -0.85;
+          applyPhaseCam();
+          setDlg('tao', '周健涛', '🎵 听歌指挥', '“《用背脊唱情歌》真好听～车到啦！亲手在车头【向上划开】3D 引擎盖，健苗准备测压！”', '步骤 3/10 · ⬆️ 上划掀开引擎盖');
+        }
+      }
+
+      // Smooth camera lerp
+      if (drag.mode !== 'orbit') {
+        if (sim.phase === 'victory' && !cam.userOverride) cam.goalYaw += dt * 0.35;
+        const k = Math.min(1, dt * 4.5);
+        cam.yaw += (cam.goalYaw - cam.yaw) * k;
+        cam.pitch += (cam.goalPitch - cam.pitch) * k;
+        cam.dist += (cam.goalDist - cam.dist) * k;
+        cam.tx += (cam.goalTx - cam.tx) * k;
+        cam.ty += (cam.goalTy - cam.ty) * k;
+        cam.tz += (cam.goalTz - cam.tz) * k;
+      }
+
+      // Smooth animations
+      if (drag.mode !== 'open_hood' && drag.mode !== 'close_hood') {
+        sim.hoodAngle += (sim.hoodTarget - sim.hoodAngle) * Math.min(1, dt * 7);
+      }
+      if (sim.carShake > 0) sim.carShake = Math.max(0, sim.carShake - dt);
+      if (sim.lightFlicker > 0) sim.lightFlicker = Math.max(0, sim.lightFlicker - dt);
+      const wantPop = (sim.phase === 'calling' || sim.phase === 'guocai_talk') ? 1 : 0;
+      sim.guocaiPop += (wantPop - sim.guocaiPop) * Math.min(1, dt * 10);
+
+      // Character movement
+      [sim.miao, sim.bao, sim.boss].forEach(ch => {
+        const dx = ch.tx - ch.x, dz = ch.tz - ch.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.05) { const s = Math.min(d, dt * 3.6); ch.x += (dx / d) * s; ch.z += (dz / d) * s; }
+        else { ch.x = ch.tx; ch.z = ch.tz; }
+        if (ch.wrenchAnim > 0) ch.wrenchAnim = Math.max(0, ch.wrenchAnim - dt);
+      });
+
+      if (sim.phase === 'victory' && Math.random() < dt * 4.5) {
+        spawnSmoke(sim.carX - 2.25, 0.5, 0.55, 1, '#e2e8f0');
+      }
+
+      for (let i = sim.particles.length - 1; i >= 0; i--) {
+        const p = sim.particles[i];
+        p.life -= dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        if (p.kind === 'spark') p.vy -= 7.5 * dt;
+        if (p.life <= 0) sim.particles.splice(i, 1);
+      }
+
+      for (const c of sim.confetti) {
+        c.x += c.vx * dt; c.y += c.vy * dt;
+        if (c.y < 0.1) { c.y = 5.5 + Math.random() * 2; c.x = (Math.random() - 0.5) * 8.5; }
+      }
+
+      // Background sky depends on scene: Parking Garage vs. City Street!
+      if (sim.scene === 'parking') {
+        const pbg = ctx.createLinearGradient(0, 0, 0, H);
+        pbg.addColorStop(0, isLight ? '#64748b' : '#090d16');
+        pbg.addColorStop(0.55, isLight ? '#94a3b8' : '#1e293b');
+        pbg.addColorStop(1, isLight ? '#cbd5e1' : '#0f172a');
+        ctx.fillStyle = pbg;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Ambient hotpot steam rising gently from Chaofa Beef Hotpot next door!
+        if (Math.random() < dt * 2.8) {
+          spawnSmoke(7.85 + (Math.random() - 0.5) * 2.2, 4.4, -4.7, 1, '#fff7ed');
+        }
+
+        // Rich City Sunset/Twilight Sky
+        const bg = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+        if (isLight) {
+          bg.addColorStop(0, '#0284c7');
+          bg.addColorStop(0.42, '#7dd3fc');
+          bg.addColorStop(0.78, '#fde68a');
+          bg.addColorStop(1, '#fed7aa');
+        } else {
+          bg.addColorStop(0, '#020617');
+          bg.addColorStop(0.38, '#1e1b4b');
+          bg.addColorStop(0.72, '#6b21a8');
+          bg.addColorStop(0.92, '#9a3412');
+          bg.addColorStop(1, '#1e293b');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling stars & glowing crescent moon
+        if (!isLight) {
+          ctx.save();
+          for (let i = 0; i < 24; i++) {
+            const sx = (i * 53 + 17) % W;
+            const sy = (i * 29 + 11) % 115;
+            const tw = 0.35 + 0.65 * Math.abs(Math.sin(sim.t * 2.2 + i * 1.7));
+            ctx.globalAlpha = tw;
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(sx, sy, (i % 3 === 0) ? 1.5 : 1.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 0.95;
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath(); ctx.arc(62, 54, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#0c1030';
+          ctx.beginPath(); ctx.arc(68, 50, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Soft drifting sunset clouds
+        ctx.save();
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.52)' : 'rgba(251,146,60,0.14)';
+        for (let i = 0; i < 3; i++) {
+          const cxCloud = ((sim.t * (6 + i * 2) + i * 155) % (W + 140)) - 70;
+          const cyCloud = 48 + i * 28;
+          ctx.beginPath();
+          ctx.ellipse(cxCloud, cyCloud, 46, 12, 0, 0, Math.PI * 2);
+          ctx.ellipse(cxCloud + 22, cyCloud - 6, 30, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Distant City Skyline Silhouette
+        const pxShift = ((-cam.yaw * 75) % 420 + 420) % 420;
+        const towers = [
+          [8, 92, 34], [46, 128, 30], [80, 78, 38], [122, 146, 28], [154, 104, 36],
+          [194, 158, 32], [230, 88, 34], [268, 134, 30], [304, 112, 40], [348, 142, 32], [384, 96, 36]
+        ];
+        const horizonY = 192;
+        ctx.save();
+        for (const offset of [-420, 0, 420]) {
+          for (const [bx, bh, bw] of towers) {
+            const sx = bx + pxShift + offset - 210;
+            if (sx + bw < -10 || sx > W + 10) continue;
+            ctx.fillStyle = isLight ? 'rgba(71, 85, 105, 0.32)' : 'rgba(15, 23, 42, 0.84)';
+            ctx.fillRect(sx, horizonY - bh, bw, bh + 40);
+            ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.45)' : 'rgba(253, 224, 71, 0.58)';
+            for (let wy = horizonY - bh + 8; wy < horizonY - 12; wy += 12) {
+              for (let wx = sx + 5; wx < sx + bw - 7; wx += 9) {
+                if (((wx * 13 + wy * 7) % 11) > 3) ctx.fillRect(wx, wy, 4, 6);
+              }
+            }
+            if (bh > 130 && Math.sin(sim.t * 4 + bx) > 0) {
+              ctx.fillStyle = '#ef4444';
+              ctx.beginPath();
+              ctx.arc(sx + bw / 2, horizonY - bh - 3, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+
+        const spot = ctx.createRadialGradient(W * 0.62, 105, 14, W * 0.55, 175, 240);
+        spot.addColorStop(0, isLight ? 'rgba(251, 191, 36, 0.25)' : 'rgba(249, 115, 22, 0.24)');
+        spot.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Build 3D draw list
+      drawList.length = 0;
+      updateCameraBasis();
+      if (sim.scene === 'parking') {
+        buildParkingLot3D();
+        buildLuxuryCar();
+      } else {
+        buildLuxuryShowroom();
+        buildLuxuryCar();
+
+        // Boss Zhou Jiantao listening to《用背脊唱情歌》with gold-black headphones & glowing speaker!
+        const grooveY = Math.abs(Math.sin(sim.t * 3.8)) * 0.08;
+        buildChar(sim.boss.x, sim.boss.z, '周健涛', 'tao', { cheer: sim.boss.cheer });
+        // 3D Gold-black over-ear headphones on Zhou Jiantao
+        addBox(sim.boss.x - 0.34, 1.86 + grooveY, sim.boss.z, 0.12, 0.24, 0.24, '#fbbf24', { metallic: true, glow: '#fbbf24' });
+        addBox(sim.boss.x + 0.34, 1.86 + grooveY, sim.boss.z, 0.12, 0.24, 0.24, '#fbbf24', { metallic: true, glow: '#fbbf24' });
+        // 3D Glowing Bluetooth Speaker beside Zhou Jiantao
+        addBox(sim.boss.x + 0.85, 0.32, sim.boss.z - 0.1, 0.42, 0.55, 0.35, '#0f172a', { stroke: '#38bdf8', glow: '#38bdf8' });
+        // Floating musical notes rising from Zhou Jiantao & speaker!
+        const noteY = 2.55 + ((sim.t * 0.9) % 1.1);
+        pushTag(sim.boss.x + 0.65, noteY, sim.boss.z, '🎵 ♪ ♫', 'rgba(15,23,42,0.82)', '#fde047', -0.4);
+
+        buildChar(sim.miao.x, sim.miao.z, '周健苗', 'miao', {
+          walking: Math.hypot(sim.miao.tx - sim.miao.x, sim.miao.tz - sim.miao.z) > 0.08,
+          wrenchAnim: sim.miao.wrenchAnim, cheer: sim.phase === 'victory', carrying: sim.miao.carrying
+        });
+        buildChar(sim.bao.x, sim.bao.z, '周家宝', 'bao', {
+          walking: Math.hypot(sim.bao.tx - sim.bao.x, sim.bao.tz - sim.bao.z) > 0.08,
+          wrenchAnim: sim.bao.wrenchAnim, cheer: sim.phase === 'victory', carrying: null
+        });
+      }
+
+      for (const d of sim.dust) {
+        const y = d.y + Math.sin(sim.t * d.s + d.x) * 0.25;
+        pushDot(d.x, y, d.z, 0.045, '#fde047', 0.35, false);
+      }
+
+      for (const p of sim.particles) {
+        pushDot(p.x, p.y, p.z, p.r, p.color, Math.max(0, p.life / p.maxLife), p.kind === 'spark');
+      }
+      for (const c of sim.confetti) {
+        pushDot(c.x, c.y, c.z, 0.11, c.color, 0.95, true);
+      }
+
+      drawList.sort((a, b) => b.z - a.z);
+
+      for (const it of drawList) {
+        if (it.type === 'quad') {
+          ctx.save();
+          if (it.alpha < 1) ctx.globalAlpha = it.alpha;
+          if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = 14; }
+          if (it.fill2) {
+            const minY = Math.min(it.pts[0][1], it.pts[1][1], it.pts[2][1], it.pts[3][1]);
+            const maxY = Math.max(it.pts[0][1], it.pts[1][1], it.pts[2][1], it.pts[3][1]);
+            const g = ctx.createLinearGradient(0, minY, 0, Math.max(minY + 1, maxY));
+            g.addColorStop(0, it.fill);
+            g.addColorStop(1, it.fill2);
+            ctx.fillStyle = g;
+          } else {
+            ctx.fillStyle = it.fill;
+          }
+          ctx.beginPath();
+          ctx.moveTo(it.pts[0][0], it.pts[0][1]);
+          ctx.lineTo(it.pts[1][0], it.pts[1][1]);
+          ctx.lineTo(it.pts[2][0], it.pts[2][1]);
+          ctx.lineTo(it.pts[3][0], it.pts[3][1]);
+          ctx.closePath();
+          ctx.fill();
+          if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.label ? 1.8 : 0.9; ctx.stroke(); }
+          if (it.label) {
+            ctx.shadowBlur = it.glow ? 8 : 0;
+            const mx = (it.pts[0][0] + it.pts[1][0] + it.pts[2][0] + it.pts[3][0]) * 0.25;
+            const my = (it.pts[0][1] + it.pts[1][1] + it.pts[2][1] + it.pts[3][1]) * 0.25;
+            const wEst = Math.hypot(it.pts[1][0] - it.pts[0][0], it.pts[1][1] - it.pts[0][1]);
+            if (wEst > 24) {
+              ctx.fillStyle = it.labelColor;
+              ctx.font = `bold ${Math.min(13, Math.max(8, Math.round(wEst / 6.6)))}px monospace, sans-serif`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(it.label, mx, my);
+            }
+          }
+          ctx.restore();
+        } else if (it.type === 'dot') {
+          ctx.save();
+          ctx.globalAlpha = it.alpha;
+          if (it.glow) { ctx.shadowColor = it.color; ctx.shadowBlur = 9; }
+          ctx.fillStyle = it.color;
+          ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (it.type === 'tag') {
+          ctx.save();
+          ctx.font = 'bold 11px sans-serif';
+          const tw = ctx.measureText(it.text).width + 14;
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = it.bg;
+          ctx.beginPath(); ctx.roundRect(it.x - tw / 2, it.y - 9.5, tw, 19, 8); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = it.fg;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(it.text, it.x, it.y);
+          ctx.restore();
+        }
+      }
+
+      // Subtle cinematic vignette for polished art finish
+      const vig = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.34, W / 2, H * 0.5, W * 0.85);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, isLight ? 'rgba(15,23,42,0.12)' : 'rgba(2,6,23,0.38)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      if (isPovPhase()) {
+        drawFirstPersonRepair(dt);
+      } else {
+        drawDirectTouchGuides();
+      }
+
+      // Floating Music Player Bar in Repair Shop: 《用背脊唱情歌》
+      if (sim.scene === 'shop') {
+        const bx = W - 184, by = 40, bw = 172, bh = 26;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 13); ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)'; ctx.lineWidth = 1.2; ctx.stroke();
+        // Animated equalizer bars
+        for (let i = 0; i < 4; i++) {
+          const hBar = soundOn ? 4 + Math.abs(Math.sin(sim.t * (6 + i * 2) + i)) * 10 : 3;
+          ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#38bdf8';
+          ctx.fillRect(bx + 10 + i * 4.5, by + 19 - hBar, 3, hBar);
+        }
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('🎵 用背脊唱情歌', bx + 32, by + 13.5);
+        ctx.restore();
+      }
+
+      // Smooth fade transition between Parking Lot and Repair Shop
+      if (sim.sceneFade > 0.01) {
+        ctx.save();
+        ctx.fillStyle = `rgba(2, 6, 23, ${sim.sceneFade})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🚚 前往健涛豪车精修中心…', W / 2, H / 2);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    // ===================== FIRST-PERSON (POV) ENGINE-BAY REPAIR ENGINE =====================
+    const POV_PHASES = [
+      'miao_test_volt', 'miao_disconnect', 'miao_unscrew',
+      'drag_out_dead', 'miao_clean', 'drag_in_new',
+      'bao_bolt_new', 'wire_poles', 'bao_retest'
+    ];
+    function isPovPhase() { return POV_PHASES.includes(sim.phase); }
+
+    const POV_POS = { x: 158, y: 200 }; // Red (+) terminal post in POV
+    const POV_NEG = { x: 262, y: 200 }; // Black (-) terminal post in POV
+    const POV_BL  = { x: 108, y: 248 }; // Left clamp bolt
+    const POV_BR  = { x: 312, y: 248 }; // Right clamp bolt
+    const POV_CRADLE = { x: 210, y: 242 };
+
+    const pov = {
+      grab: null, // 'redProbe' | 'blkProbe' | 'wrench' | 'deadBat' | 'brush' | 'newBat' | 'posCable' | 'negCable'
+      redProbe: { x: 64, y: 154, docked: false },
+      blkProbe: { x: 112, y: 154, docked: false },
+      wrenchTarget: null, // 'neg' | 'pos' | 'boltL' | 'boltR'
+      wrenchAngle: -0.5,
+      lastAng: 0,
+      turnAccum: 0,
+      clickAccum: 0,
+      negTurn: 0, posTurn: 0,
+      boltLTurn: 0, boltRTurn: 0,
+      newBoltL: 0, newBoltR: 0,
+      deadBatY: 242,
+      brush: { x: 210, y: 242, active: false },
+      newBat: { x: 330, y: 348 },
+      posCable: { x: 84, y: 148 },
+      negCable: { x: 336, y: 148 },
+      sparks: []
+    };
+
+    function resetPov() {
+      pov.grab = null;
+      pov.redProbe = { x: 62, y: 156, docked: false };
+      pov.blkProbe = { x: 112, y: 156, docked: false };
+      pov.wrenchTarget = null;
+      pov.wrenchAngle = -0.5;
+      pov.turnAccum = 0;
+      pov.clickAccum = 0;
+      pov.negTurn = 0; pov.posTurn = 0;
+      pov.boltLTurn = 0; pov.boltRTurn = 0;
+      pov.newBoltL = 0; pov.newBoltR = 0;
+      pov.deadBatY = 242;
+      pov.brush = { x: 210, y: 242, active: false };
+      pov.newBat = { x: 330, y: 348 };
+      pov.posCable = { x: 82, y: 150 };
+      pov.negCable = { x: 338, y: 150 };
+      pov.sparks = [];
+    }
+
+    function spawnPovSparks(x, y, color = '#fbbf24', count = 10) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 55 + Math.random() * 110;
+        pov.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 25, life: 0.4 + Math.random() * 0.25, max: 0.65, color, r: 2.5 + Math.random() * 2 });
+      }
+    }
+
+    function wrapDelta(da) {
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      return da;
+    }
+
+    function handlePovDown(x, y) {
+      if (sim.phase === 'miao_test_volt' || sim.phase === 'bao_retest') {
+        if (!pov.redProbe.docked && Math.hypot(x - pov.redProbe.x, y - pov.redProbe.y) < 36) { pov.grab = 'redProbe'; return; }
+        if (!pov.blkProbe.docked && Math.hypot(x - pov.blkProbe.x, y - pov.blkProbe.y) < 36) { pov.grab = 'blkProbe'; return; }
+      } else if (sim.phase === 'miao_disconnect') {
+        // Must unscrew NEG (-) first, then POS (+) by rotating counter-clockwise!
+        if (!sim.oldNegOff && Math.hypot(x - POV_NEG.x, y - POV_NEG.y) < 58) {
+          pov.grab = 'wrench'; pov.wrenchTarget = 'neg';
+          pov.lastAng = Math.atan2(y - POV_NEG.y, x - POV_NEG.x);
+          return;
+        }
+        if (!sim.oldPosOff && Math.hypot(x - POV_POS.x, y - POV_POS.y) < 58) {
+          if (!sim.oldNegOff) {
+            sfx.failCrank(); buzz(30);
+            setDlg('miao', '周健苗', '⚠️ 安全规范', '“先别拆红色正极(+)！用扳手【逆时针转圈】先拆右边黑色负极(-)，防止短路打火！”', '⚠️ 先逆时针拆右边负极(-)！');
+            return;
+          }
+          pov.grab = 'wrench'; pov.wrenchTarget = 'pos';
+          pov.lastAng = Math.atan2(y - POV_POS.y, x - POV_POS.x);
+          return;
+        }
+      } else if (sim.phase === 'miao_unscrew') {
+        if (pov.boltLTurn < 1 && Math.hypot(x - POV_BL.x, y - POV_BL.y) < 56) {
+          pov.grab = 'wrench'; pov.wrenchTarget = 'boltL';
+          pov.lastAng = Math.atan2(y - POV_BL.y, x - POV_BL.x);
+          return;
+        }
+        if (pov.boltRTurn < 1 && Math.hypot(x - POV_BR.x, y - POV_BR.y) < 56) {
+          pov.grab = 'wrench'; pov.wrenchTarget = 'boltR';
+          pov.lastAng = Math.atan2(y - POV_BR.y, x - POV_BR.x);
+          return;
+        }
+      } else if (sim.phase === 'drag_out_dead') {
+        if (Math.abs(x - POV_CRADLE.x) < 92 && Math.abs(y - pov.deadBatY) < 62) {
+          pov.grab = 'deadBat';
+          return;
+        }
+      } else if (sim.phase === 'miao_clean') {
+        if (Math.abs(x - POV_CRADLE.x) < 115 && Math.abs(y - POV_CRADLE.y) < 78) {
+          pov.grab = 'brush';
+          pov.brush.active = true;
+          pov.brush.x = x; pov.brush.y = y;
+          return;
+        }
+      } else if (sim.phase === 'drag_in_new') {
+        if (Math.hypot(x - pov.newBat.x, y - pov.newBat.y) < 68) {
+          pov.grab = 'newBat';
+          return;
+        }
+      } else if (sim.phase === 'bao_bolt_new') {
+        if (pov.newBoltL < 1 && Math.hypot(x - POV_BL.x, y - POV_BL.y) < 56) {
+          pov.grab = 'wrench'; pov.wrenchTarget = 'newBoltL';
+          pov.lastAng = Math.atan2(y - POV_BL.y, x - POV_BL.x);
+          return;
+        }
+        if (pov.newBoltR < 1 && Math.hypot(x - POV_BR.x, y - POV_BR.y) < 56) {
+          pov.grab = 'wrench'; pov.wrenchTarget = 'newBoltR';
+          pov.lastAng = Math.atan2(y - POV_BR.y, x - POV_BR.x);
+          return;
+        }
+      } else if (sim.phase === 'wire_poles') {
+        if (!sim.posWired && Math.hypot(x - pov.posCable.x, y - pov.posCable.y) < 42) {
+          pov.grab = 'posCable';
+          return;
+        }
+        if (!sim.negWired && Math.hypot(x - pov.negCable.x, y - pov.negCable.y) < 42) {
+          if (!sim.posWired) {
+            sfx.failCrank(); buzz(30);
+            setDlg('bao', '周家宝', '⚠️ 接线口诀', '“装电瓶相反哦！先拖左边【🔴红正极线】套到(+)柱，最后再接右边黑色负极线！”', '⚠️ 先拖红色正极(+)线！');
+            return;
+          }
+          pov.grab = 'negCable';
+          return;
+        }
+      }
+    }
+
+    function handlePovMove(x, y, dx, dy) {
+      if (!pov.grab) return;
+
+      // 1. Multimeter Probes (Drag Red -> + and Black -> -)
+      if (pov.grab === 'redProbe') {
+        pov.redProbe.x = x; pov.redProbe.y = y;
+        if (Math.hypot(x - POV_POS.x, y - POV_POS.y) < 28) {
+          pov.redProbe.x = POV_POS.x; pov.redProbe.y = POV_POS.y;
+          pov.redProbe.docked = true; pov.grab = null;
+          sfx.zap(); buzz(16); spawnPovSparks(POV_POS.x, POV_POS.y, '#ef4444', 10);
+          checkProbesComplete();
+        }
+      } else if (pov.grab === 'blkProbe') {
+        pov.blkProbe.x = x; pov.blkProbe.y = y;
+        if (Math.hypot(x - POV_NEG.x, y - POV_NEG.y) < 28) {
+          pov.blkProbe.x = POV_NEG.x; pov.blkProbe.y = POV_NEG.y;
+          pov.blkProbe.docked = true; pov.grab = null;
+          sfx.zap(); buzz(16); spawnPovSparks(POV_NEG.x, POV_NEG.y, '#38bdf8', 10);
+          checkProbesComplete();
+        }
+      }
+      // 2. Circular Wrench Rotation (CCW to loosen, CW to tighten!)
+      else if (pov.grab === 'wrench') {
+        const targetPt = pov.wrenchTarget === 'neg' ? POV_NEG
+          : pov.wrenchTarget === 'pos' ? POV_POS
+          : (pov.wrenchTarget === 'boltL' || pov.wrenchTarget === 'newBoltL') ? POV_BL : POV_BR;
+        const ang = Math.atan2(y - targetPt.y, x - targetPt.x);
+        const da = wrapDelta(ang - pov.lastAng);
+        pov.lastAng = ang;
+        pov.wrenchAngle = ang;
+
+        const wantCW = (pov.wrenchTarget === 'newBoltL' || pov.wrenchTarget === 'newBoltR');
+        // In screen coords (Y down), CW is positive da, CCW is negative da
+        const goodDelta = wantCW ? Math.max(0, da) : Math.max(0, -da);
+        if (goodDelta > 0.005) {
+          const stepInc = goodDelta / 4.6; // ~265 deg smooth turn completes a bolt!
+          pov.clickAccum += goodDelta;
+          if (pov.clickAccum > 0.65) {
+            pov.clickAccum = 0;
+            sfx.wrench(); buzz(10);
+            spawnPovSparks(targetPt.x, targetPt.y, '#fbbf24', 5);
+          }
+          if (pov.wrenchTarget === 'neg') {
+            pov.negTurn = Math.min(1, pov.negTurn + stepInc);
+            if (pov.negTurn >= 1) {
+              pov.grab = null; sim.oldNegOff = true; sfx.pop(); buzz(20);
+              setDlg('miao', '周健苗', '步骤 5/10', '“负极(-)螺母拧松脱开啦！现在在左边【🔴正极(+)】上逆时针画圈拆开卡箍！”', '👁️ 第一人称 5/10 · ↺ 逆时针拆正极(+)');
+            }
+          } else if (pov.wrenchTarget === 'pos') {
+            pov.posTurn = Math.min(1, pov.posTurn + stepInc);
+            if (pov.posTurn >= 1) {
+              pov.grab = null; sim.oldPosOff = true; sim.voltReading = null; sfx.pop(); buzz(22);
+              sim.phase = 'miao_unscrew';
+              setDlg('miao', '周健苗', '步骤 6/10', '“正负极全断开！现在分别在左右两颗【底座固定螺丝】上逆时针画圈拧松！”', '👁️ 第一人称 6/10 · ↺ 逆时针拧松两颗螺丝');
+            }
+          } else if (pov.wrenchTarget === 'boltL') {
+            pov.boltLTurn = Math.min(1, pov.boltLTurn + stepInc);
+            if (pov.boltLTurn >= 1) { pov.grab = null; sfx.pop(); buzz(18); checkUnscrewComplete(); }
+          } else if (pov.wrenchTarget === 'boltR') {
+            pov.boltRTurn = Math.min(1, pov.boltRTurn + stepInc);
+            if (pov.boltRTurn >= 1) { pov.grab = null; sfx.pop(); buzz(18); checkUnscrewComplete(); }
+          } else if (pov.wrenchTarget === 'newBoltL') {
+            pov.newBoltL = Math.min(1, pov.newBoltL + stepInc);
+            if (pov.newBoltL >= 1) { pov.grab = null; sfx.pop(); buzz(18); checkNewBoltsComplete(); }
+          } else if (pov.wrenchTarget === 'newBoltR') {
+            pov.newBoltR = Math.min(1, pov.newBoltR + stepInc);
+            if (pov.newBoltR >= 1) { pov.grab = null; sfx.pop(); buzz(18); checkNewBoltsComplete(); }
+          }
+        }
+      }
+      // 3. Drag Dead Red Battery UP out of cradle
+      else if (pov.grab === 'deadBat') {
+        pov.deadBatY = Math.min(242, Math.max(95, y));
+        if (pov.deadBatY <= 118) {
+          pov.grab = null;
+          sim.batteryState = 'none';
+          sim.cleanProgress = 0;
+          sim.phase = 'miao_clean';
+          sfx.pop(); buzz(24);
+          setDlg('miao', '周健苗', '步骤 7/10', '“坏电瓶提出去了！托盘上全是绿白色氧化锈垢，用手指在托盘里【来回刷擦】除锈！”', '👁️ 第一人称 7/10 · 🧹 来回刷除锈垢 0%');
+        }
+      }
+      // 4. Physical Scrubbing Corrosion with Brass Wire Brush
+      else if (pov.grab === 'brush') {
+        pov.brush.x = x; pov.brush.y = y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1.5 && Math.abs(x - POV_CRADLE.x) < 110 && Math.abs(y - POV_CRADLE.y) < 72) {
+          sim.cleanProgress = Math.min(100, sim.cleanProgress + dist * 0.22);
+          if (Math.random() < 0.28) {
+            sfx.wrench();
+            spawnPovSparks(x, y, '#a3e635', 4);
+          }
+          elStepBadge.textContent = `👁️ 第一人称 7/10 · 🧹 刷除锈垢 ${Math.round(sim.cleanProgress)}%`;
+          if (sim.cleanProgress >= 100) {
+            pov.grab = null; pov.brush.active = false;
+            sfx.pop(); buzz(25);
+            sim.miao.carrying = 'dead'; sim.miao.tx = -3.5; sim.miao.tz = -2.3;
+            sim.bao.tx = 2.55; sim.bao.tz = 0.9;
+            pov.newBat = { x: 326, y: 344 };
+            sim.phase = 'drag_in_new';
+            setDlg('bao', '周家宝', '步骤 8/10', '“托盘亮晶晶！扶一下黑框眼镜，新电瓶递过来了！按住右下角【绿色新电瓶】拖进托盘！”', '👁️ 第一人称 8/10 · 🔋 拖入绿色新电瓶');
+          }
+        }
+      }
+      // 5. Drag New Green Battery into Cradle
+      else if (pov.grab === 'newBat') {
+        pov.newBat.x = x; pov.newBat.y = y;
+        if (Math.hypot(x - POV_CRADLE.x, y - POV_CRADLE.y) < 38) {
+          pov.grab = null;
+          sim.batteryState = 'new';
+          sim.miao.carrying = null;
+          sfx.pop(); buzz(24);
+          spawnPovSparks(POV_CRADLE.x, POV_CRADLE.y, '#34d399', 16);
+          sim.phase = 'bao_bolt_new';
+          setDlg('bao', '周家宝', '步骤 8/10', '“严丝合缝！现在在左右两颗金色螺丝上【↻ 顺时针画圈】把新电瓶锁死！”', '👁️ 第一人称 8/10 · ↻ 顺时针锁紧两颗螺丝');
+        }
+      }
+      // 6. Drag Red (+) and Black (-) Power Cables onto Posts
+      else if (pov.grab === 'posCable') {
+        pov.posCable.x = x; pov.posCable.y = y;
+        if (Math.hypot(x - POV_POS.x, y - POV_POS.y) < 28) {
+          pov.posCable.x = POV_POS.x; pov.posCable.y = POV_POS.y;
+          sim.posWired = true; pov.grab = null;
+          sfx.zap(); buzz(20); spawnPovSparks(POV_POS.x, POV_POS.y, '#ef4444', 16);
+          setDlg('bao', '周家宝', '步骤 9/10', '“红色正极(+)套稳通电！现在把右边【⚫黑色负极线】拖到(-)柱上！”', '👁️ 第一人称 9/10 · ⚫ 拖接黑色负极(-)');
+        }
+      } else if (pov.grab === 'negCable') {
+        pov.negCable.x = x; pov.negCable.y = y;
+        if (Math.hypot(x - POV_NEG.x, y - POV_NEG.y) < 28) {
+          pov.negCable.x = POV_NEG.x; pov.negCable.y = POV_NEG.y;
+          sim.negWired = true; pov.grab = null;
+          sfx.zap(); buzz(22); spawnPovSparks(POV_NEG.x, POV_NEG.y, '#38bdf8', 18);
+          // Reset probes for final voltage verification!
+          pov.redProbe = { x: 62, y: 156, docked: false };
+          pov.blkProbe = { x: 112, y: 156, docked: false };
+          sim.phase = 'bao_retest';
+          setDlg('bao', '周家宝', '步骤 9/10', '“接线完毕！最后把万用表【🔴红表笔】和【⚫黑表笔】拖到电极柱复测电压！”', '👁️ 第一人称 9/10 · 📟 拖表笔复测 12.8V');
+        }
+      }
+    }
+
+    function handlePovUp() {
+      if (pov.grab === 'redProbe' && !pov.redProbe.docked) pov.redProbe = { x: 62, y: 156, docked: false };
+      if (pov.grab === 'blkProbe' && !pov.blkProbe.docked) pov.blkProbe = { x: 112, y: 156, docked: false };
+      if (pov.grab === 'deadBat' && pov.deadBatY > 118) pov.deadBatY = 242;
+      if (pov.grab === 'newBat' && sim.batteryState !== 'new') pov.newBat = { x: 326, y: 344 };
+      if (pov.grab === 'posCable' && !sim.posWired) pov.posCable = { x: 82, y: 150 };
+      if (pov.grab === 'negCable' && !sim.negWired) pov.negCable = { x: 338, y: 150 };
+      if (pov.grab === 'brush') pov.brush.active = false;
+      pov.grab = null;
+    }
+
+    function checkProbesComplete() {
+      if (!pov.redProbe.docked || !pov.blkProbe.docked) return;
+      if (sim.phase === 'miao_test_volt') {
+        sim.voltReading = '6.8V';
+        sfx.answer(); buzz(24);
+        setDlg('miao', '周健苗', '步骤 5/10', '“万用表实测 6.8V（严重亏电）！现在按住右边【⚫负极(-)】逆时针画圈拆下卡箍！”', '👁️ 第一人称 5/10 · ↺ 逆时针拆负极(-)');
+        setTimeout(() => { if (sim.phase === 'miao_test_volt') sim.phase = 'miao_disconnect'; }, 750);
+      } else if (sim.phase === 'bao_retest') {
+        sim.voltReading = '12.8V';
+        sfx.answer(); buzz(28);
+        spawnPovSparks(210, 200, '#34d399', 20);
+        setDlg('bao', '周家宝', '步骤 10/10', '“实测 12.8V 满格电压！第一人称精修完成，退回3D街景向下划关引擎盖试车！”', '步骤 10/10 · ⬇️ 下划盖好引擎盖');
+        setTimeout(() => {
+          if (sim.phase === 'bao_retest') {
+            sim.bao.tx = 3.1; sim.bao.tz = 2.1;
+            sim.phase = 'close_hood';
+            applyPhaseCam();
+          }
+        }, 1050);
+      }
+    }
+
+    function checkUnscrewComplete() {
+      if (pov.boltLTurn >= 1 && pov.boltRTurn >= 1) {
+        sim.phase = 'drag_out_dead';
+        setDlg('miao', '周健苗', '步骤 6/10', '“两颗压板螺丝全拆啦！按住中间的【红色旧电瓶】向上拖出机舱！”', '👁️ 第一人称 6/10 · ⬆️ 向上拖出坏电瓶');
+      }
+    }
+
+    function checkNewBoltsComplete() {
+      if (pov.newBoltL >= 1 && pov.newBoltR >= 1) {
+        sim.phase = 'wire_poles';
+        setDlg('bao', '周家宝', '步骤 9/10', '“新电瓶锁死啦！按顺序：先拖左边【🔴红正极线】套到(+)，再拖右边【⚫黑负极线】！”', '👁️ 第一人称 9/10 · 🔴 先拖接正极(+)线');
+      }
+    }
+
+    // ===================== FIRST-PERSON (POV) RENDERER =====================
+    function drawPovWrench(cx, cy, ang, prog, wantCW, color = '#fbbf24') {
+      // Circular rotation progress ring
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+      ctx.stroke();
+
+      // Chrome open-end wrench
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const wg = ctx.createLinearGradient(0, -8, 72, 8);
+      wg.addColorStop(0, '#f8fafc');
+      wg.addColorStop(0.5, '#cbd5e1');
+      wg.addColorStop(1, '#64748b');
+      ctx.fillStyle = wg;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(10, -7, 64, 14, 6); ctx.fill(); ctx.stroke();
+      // Wrench jaw head
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0.45, Math.PI * 2 - 0.45); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Direction hint pill
+      ctx.save();
+      ctx.font = 'bold 11px sans-serif';
+      const txt = wantCW ? `↻ 顺时针转 ${Math.round(prog * 100)}%` : `↺ 逆时针转 ${Math.round(prog * 100)}%`;
+      const tw = ctx.measureText(txt).width + 14;
+      ctx.fillStyle = 'rgba(15,23,42,0.9)';
+      ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 58, tw, 22, 11); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, cx, cy - 47);
+      ctx.restore();
+    }
+
+    function drawFirstPersonRepair(dt) {
+      // 1. Metallic Engine Bay Backdrop (First-Person looking down into 粤JTK306!)
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#090d16');
+      bg.addColorStop(0.35, '#1e293b');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Left & Right Metallic Sapphire-Blue Fenders framing the POV view!
+      const fg = ctx.createLinearGradient(0, 0, 46, 0);
+      fg.addColorStop(0, '#1e3a8a'); fg.addColorStop(0.7, '#2563eb'); fg.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, 32, H);
+      ctx.fillRect(W - 32, 0, 32, H);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(30, 0, 3, H);
+      ctx.fillRect(W - 33, 0, 3, H);
+
+      // Raised hood lip & service plate at top
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(33, 44, W - 66, 36);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.strokeRect(33, 44, W - 66, 36);
+      // Metal VIN plate: 粤JTK306
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath(); ctx.roundRect(W - 142, 50, 100, 24, 5); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('粤JTK306', W - 92, 62);
+
+      // Engine pipes & radiator background texture
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(42, 118); ctx.quadraticCurveTo(210, 96, 378, 124); ctx.stroke();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(42, 116); ctx.quadraticCurveTo(210, 94, 378, 122); ctx.stroke();
+
+      // 2. Central Steel Battery Cradle Tray
+      ctx.save();
+      ctx.fillStyle = '#0b1120';
+      ctx.beginPath(); ctx.roundRect(96, 174, 228, 136, 14); ctx.fill();
+      ctx.strokeStyle = sim.phase === 'drag_in_new' ? '#34d399' : '#475569';
+      ctx.lineWidth = sim.phase === 'drag_in_new' ? 3 : 2;
+      if (sim.phase === 'drag_in_new') ctx.setLineDash([7, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Left & right bolt bracket tabs
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(88, 232, 34, 32);
+      ctx.fillRect(298, 232, 34, 32);
+      ctx.restore();
+
+      // 3. Corrosion Crust on Empty Tray (during miao_clean)
+      if (sim.batteryState === 'none' && sim.cleanProgress < 100) {
+        const rem = Math.max(0, 1 - sim.cleanProgress / 100);
+        ctx.save();
+        ctx.globalAlpha = 0.85 * rem;
+        const spots = [[155,222,34],[215,244,42],[264,218,30],[182,272,28],[248,270,32]];
+        for (const [sx, sy, sr] of spots) {
+          ctx.fillStyle = '#84cc16';
+          ctx.beginPath(); ctx.arc(sx, sy, sr * (0.4 + 0.6 * rem), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ecfccb';
+          ctx.beginPath(); ctx.arc(sx - 4, sy - 3, sr * 0.45 * rem, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 4. Dead Red Battery OR New Emerald-Green Battery inside cradle
+      if (sim.batteryState === 'dead') {
+        const by = pov.deadBatY;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 14 + (242 - by) * 0.25;
+        const bgBat = ctx.createLinearGradient(120, by - 58, 120, by + 58);
+        bgBat.addColorStop(0, '#ef4444'); bgBat.addColorStop(1, '#991b1b');
+        ctx.fillStyle = bgBat;
+        ctx.beginPath(); ctx.roundRect(120, by - 58, 180, 116, 12); ctx.fill();
+        ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.shadowBlur = 0;
+        // Cracked dead label
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🪫 旧电瓶 · 严重亏电', 210, by + 18);
+        ctx.fillStyle = '#fecaca'; ctx.font = 'bold 11px monospace';
+        ctx.fillText('6.8V (已鼓包损坏)', 210, by + 38);
+        // Terminal posts (+) and (-)
+        const py = by - 42;
+        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.arc(POV_POS.x, py, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(POV_POS.x, py, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('+', POV_POS.x, py + 1);
+
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(POV_NEG.x, py, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(POV_NEG.x, py, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillText('-', POV_NEG.x, py + 1);
+        ctx.restore();
+      } else if (sim.batteryState === 'new') {
+        ctx.save();
+        ctx.shadowColor = '#10b981'; ctx.shadowBlur = 16;
+        const bgNew = ctx.createLinearGradient(120, 184, 120, 300);
+        bgNew.addColorStop(0, '#10b981'); bgNew.addColorStop(1, '#047857');
+        ctx.fillStyle = bgNew;
+        ctx.beginPath(); ctx.roundRect(120, 184, 180, 116, 12); ctx.fill();
+        ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🔋 全新强力AGM电瓶', 210, 260);
+        ctx.fillStyle = '#d1fae5'; ctx.font = 'bold 11px monospace';
+        ctx.fillText('12.8V · 72Ah 满电', 210, 280);
+        // Posts
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(POV_POS.x, POV_POS.y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(POV_POS.x, POV_POS.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('+', POV_POS.x, POV_POS.y + 1);
+
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(POV_NEG.x, POV_NEG.y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(POV_NEG.x, POV_NEG.y, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.fillText('-', POV_NEG.x, POV_NEG.y + 1);
+        ctx.restore();
+      }
+
+      // 5. Hex Clamp Bolts on Left & Right Brackets
+      const drawHexBolt = (bx, by, rot, locked, color) => {
+        ctx.save();
+        ctx.translate(bx, by); ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3;
+          const px = Math.cos(a) * 12, py = Math.sin(a) * 12;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = locked ? '#10b981' : '#475569';
+        ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      };
+      if (sim.batteryState === 'dead') {
+        if (pov.boltLTurn < 1) drawHexBolt(POV_BL.x, POV_BL.y, -pov.boltLTurn * 8, false, '#e2e8f0');
+        if (pov.boltRTurn < 1) drawHexBolt(POV_BR.x, POV_BR.y, -pov.boltRTurn * 8, false, '#e2e8f0');
+      } else if (sim.batteryState === 'new') {
+        drawHexBolt(POV_BL.x, POV_BL.y, pov.newBoltL * 8, pov.newBoltL >= 1, '#fbbf24');
+        drawHexBolt(POV_BR.x, POV_BR.y, pov.newBoltR * 8, pov.newBoltR >= 1, '#fbbf24');
+      }
+
+      // 6. Red (+) and Black (-) Car Power Cables
+      const drawCable = (sx, sy, ex, ey, color, label, connected) => {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = 11; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + ex) / 2, sy + 28, ex, ey); ctx.stroke();
+        // Brass Clamp Ring at end
+        ctx.fillStyle = connected ? '#fbbf24' : '#e2e8f0';
+        ctx.strokeStyle = color; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ex, ey, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, ex, ey);
+        ctx.restore();
+      };
+
+      if (sim.batteryState === 'dead') {
+        const px = sim.oldPosOff ? 78 : POV_POS.x, py = sim.oldPosOff ? 150 : POV_POS.y;
+        const nx = sim.oldNegOff ? 342 : POV_NEG.x, ny = sim.oldNegOff ? 150 : POV_NEG.y;
+        drawCable(36, 130, px, py, '#dc2626', '+', !sim.oldPosOff);
+        drawCable(W - 36, 130, nx, ny, '#334155', '-', !sim.oldNegOff);
+      } else {
+        const px = sim.posWired ? POV_POS.x : pov.posCable.x;
+        const py = sim.posWired ? POV_POS.y : pov.posCable.y;
+        const nx = sim.negWired ? POV_NEG.x : pov.negCable.x;
+        const ny = sim.negWired ? POV_NEG.y : pov.negCable.y;
+        drawCable(36, 130, px, py, '#ef4444', '+', sim.posWired);
+        drawCable(W - 36, 130, nx, ny, '#38bdf8', '-', sim.negWired);
+      }
+
+      // 7. Draggable New Green Battery Waiting on Side Tray (drag_in_new)
+      if (sim.phase === 'drag_in_new') {
+        const nb = pov.newBat;
+        ctx.save();
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(nb.x, nb.y); ctx.lineTo(POV_CRADLE.x, POV_CRADLE.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.shadowColor = '#10b981'; ctx.shadowBlur = 14;
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.roundRect(nb.x - 58, nb.y - 38, 116, 76, 10); ctx.fill();
+        ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🔋 拖我入槽', nb.x, nb.y + 4);
+        ctx.restore();
+      }
+
+      // 8. Yellow Digital Multimeter & Draggable Probes (miao_test_volt & bao_retest)
+      if (sim.phase === 'miao_test_volt' || sim.phase === 'bao_retest') {
+        // Yellow multimeter body
+        ctx.save();
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath(); ctx.roundRect(42, 86, 108, 58, 10); ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath(); ctx.roundRect(50, 94, 92, 30, 5); ctx.fill();
+        const both = pov.redProbe.docked && pov.blkProbe.docked;
+        const val = both ? (sim.phase === 'miao_test_volt' ? '6.8V !' : '12.8V ✓') : '0.0 V';
+        ctx.fillStyle = !both ? '#64748b' : (sim.phase === 'miao_test_volt' ? '#f87171' : '#34d399');
+        ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(val, 96, 109);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillText('数字万用表 DC-20V', 96, 134);
+
+        // Probe wires & tips
+        const drawProbe = (sx, sy, px, py, col, lbl, docked) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx - 10, (sy + py) / 2, px, py); ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(px, py, docked ? 11 : 15, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, px, py);
+        };
+        drawProbe(72, 142, pov.redProbe.x, pov.redProbe.y, '#ef4444', '红+', pov.redProbe.docked);
+        drawProbe(120, 142, pov.blkProbe.x, pov.blkProbe.y, '#1e293b', '黑-', pov.blkProbe.docked);
+        ctx.restore();
+
+        if (!pov.redProbe.docked) drawPulseTarget(POV_POS.x, POV_POS.y, '拖红表笔来这', '#ef4444', '🔴');
+        if (!pov.blkProbe.docked) drawPulseTarget(POV_NEG.x, POV_NEG.y, '拖黑表笔来这', '#38bdf8', '⚫');
+      }
+
+      // 9. Active Wrench Overlays (Circular Turning!)
+      if (sim.phase === 'miao_disconnect') {
+        if (!sim.oldNegOff) drawPovWrench(POV_NEG.x, POV_NEG.y, pov.grab === 'wrench' && pov.wrenchTarget === 'neg' ? pov.wrenchAngle : -0.4, pov.negTurn, false, '#38bdf8');
+        else if (!sim.oldPosOff) drawPovWrench(POV_POS.x, POV_POS.y, pov.grab === 'wrench' && pov.wrenchTarget === 'pos' ? pov.wrenchAngle : -0.4, pov.posTurn, false, '#ef4444');
+      } else if (sim.phase === 'miao_unscrew') {
+        if (pov.boltLTurn < 1) drawPovWrench(POV_BL.x, POV_BL.y, pov.grab === 'wrench' && pov.wrenchTarget === 'boltL' ? pov.wrenchAngle : -0.6, pov.boltLTurn, false, '#fbbf24');
+        if (pov.boltRTurn < 1) drawPovWrench(POV_BR.x, POV_BR.y, pov.grab === 'wrench' && pov.wrenchTarget === 'boltR' ? pov.wrenchAngle : 0.6, pov.boltRTurn, false, '#fbbf24');
+      } else if (sim.phase === 'drag_out_dead') {
+        drawPulseTarget(POV_CRADLE.x, pov.deadBatY - 10, '按住红电瓶向上拖出', '#ef4444', '⬆️');
+      } else if (sim.phase === 'miao_clean') {
+        // Draw brass wire brush following finger!
+        const bx = pov.brush.x, by = pov.brush.y;
+        ctx.save();
+        ctx.translate(bx, by); ctx.rotate(-0.4);
+        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.roundRect(-8, -28, 16, 44, 5); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(-12, 10, 24, 14);
+        ctx.restore();
+        if (!pov.brush.active) drawPulseTarget(POV_CRADLE.x, POV_CRADLE.y, `按住来回搓擦 ${Math.round(sim.cleanProgress)}%`, '#84cc16', '🧹');
+      } else if (sim.phase === 'bao_bolt_new') {
+        if (pov.newBoltL < 1) drawPovWrench(POV_BL.x, POV_BL.y, pov.grab === 'wrench' && pov.wrenchTarget === 'newBoltL' ? pov.wrenchAngle : -0.6, pov.newBoltL, true, '#34d399');
+        if (pov.newBoltR < 1) drawPovWrench(POV_BR.x, POV_BR.y, pov.grab === 'wrench' && pov.wrenchTarget === 'newBoltR' ? pov.wrenchAngle : 0.6, pov.newBoltR, true, '#34d399');
+      } else if (sim.phase === 'wire_poles') {
+        if (!sim.posWired) drawPulseTarget(POV_POS.x, POV_POS.y, '先拖红线(+)套这里', '#ef4444', '🔴');
+        else if (!sim.negWired) drawPulseTarget(POV_NEG.x, POV_NEG.y, '再拖黑线(-)套这里', '#38bdf8', '⚫');
+      }
+
+      // 10. POV 2D Sparks Update & Render
+      for (let i = pov.sparks.length - 1; i >= 0; i--) {
+        const p = pov.sparks[i];
+        p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
+        if (p.life <= 0) { pov.sparks.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.max);
+        ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
