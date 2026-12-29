@@ -237,30 +237,76 @@
       if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
     }
 
+    let audioUnlocked = false;
+
     function getAudio() {
       if (!soundOn) return null;
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
       return audioCtx;
     }
+
+    function unlockAudio() {
+      const ctx = getAudio();
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (!audioUnlocked) {
+          try {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+            audioUnlocked = true;
+          } catch (_) {}
+        }
+      }
+      if (typeof bgm !== 'undefined' && bgm.playing && soundOn && realAudio && realAudio.paused && realAudio.src) {
+        realAudio.muted = false;
+        realAudio.play().then(() => {
+          bgm.hasCustomFile = true;
+          if (bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; }
+          if (btnPickSong) btnPickSong.textContent = '🎵 原曲播放中';
+        }).catch(() => {});
+      }
+    }
+
+    ['touchstart', 'touchend', 'click', 'pointerdown'].forEach(evt => {
+      window.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+    });
+    document.addEventListener('WeixinJSBridgeReady', unlockAudio, false);
 
     function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
       const ctx = getAudio();
       if (!ctx) return;
-      const t = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur);
+      const gainVal = Math.min(0.42, vol * 2.6);
+      const playNow = () => {
+        try {
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (_) {}
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(playNow).catch(() => {});
+      } else {
+        playNow();
+      }
     }
 
     const sfx = {
