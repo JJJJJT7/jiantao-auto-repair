@@ -387,7 +387,11 @@
           return;
         }
         // Automatically try hosted original MP3 files in the GitHub Pages repo!
-        const candidates = ['./bgm.mp3', './用背脊唱情歌.mp3'];
+        const candidates = [
+          encodeURI('./Tension08 - 用背脊唱情歌.mp3'),
+          './bgm.mp3',
+          encodeURI('./用背脊唱情歌.mp3')
+        ];
         let idx = 0;
         const tryNext = () => {
           if (!this.playing || this.hasCustomFile) return;
