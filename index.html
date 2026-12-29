@@ -373,17 +373,47 @@
         }
         this.step += 1;
       },
+      startSynth() {
+        if (this.timer || !this.playing) return;
+        this.step = 0;
+        this.tick();
+        this.timer = setInterval(() => this.tick(), 385);
+      },
       start() {
         this.playing = true;
         if (this.hasCustomFile) {
           realAudio.muted = !soundOn;
-          realAudio.play().catch(() => {});
+          realAudio.play().catch(() => this.startSynth());
           return;
         }
-        if (this.timer) return;
-        this.step = 0;
-        this.tick();
-        this.timer = setInterval(() => this.tick(), 385);
+        // Automatically try hosted original MP3 files in the GitHub Pages repo!
+        const candidates = ['./bgm.mp3', './用背脊唱情歌.mp3'];
+        let idx = 0;
+        const tryNext = () => {
+          if (!this.playing || this.hasCustomFile) return;
+          if (idx >= candidates.length) {
+            this.startSynth();
+            return;
+          }
+          const src = candidates[idx++];
+          realAudio.oncanplaythrough = null;
+          realAudio.onerror = () => {
+            realAudio.onerror = null;
+            tryNext();
+          };
+          realAudio.src = src;
+          realAudio.volume = 0.85;
+          realAudio.muted = !soundOn;
+          realAudio.play().then(() => {
+            this.hasCustomFile = true;
+            if (this.timer) { clearInterval(this.timer); this.timer = null; }
+            btnPickSong.textContent = '🎵 原曲播放中';
+          }).catch(() => {
+            // If blocked or missing, fall back smoothly
+            tryNext();
+          });
+        };
+        tryNext();
       },
       stop() {
         this.playing = false;
@@ -400,6 +430,7 @@
       loadFile(file) {
         if (!file) return;
         const url = URL.createObjectURL(file);
+        realAudio.onerror = null;
         realAudio.src = url;
         realAudio.volume = 0.85;
         realAudio.muted = !soundOn;
